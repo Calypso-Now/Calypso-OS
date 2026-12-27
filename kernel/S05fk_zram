@@ -1,0 +1,18 @@
+#!/bin/sh
+# Calypso OS: memory modules (zram) for our own kernels. Packages such as NanoCraft bring these modules only for DrUm78's
+# kernels and stop on any other one, unless the modules are already loaded. Each folder is made for exactly one kernel
+# build, so nothing is loaded into a kernel that isn't in the list. No swap is set up here, the package does that.
+D=${FK_ZRAM_DIR:-/usr/local/lib/fk_zram}   # another folder can be given for a test from the card
+case "$1" in
+  start)
+    # Recording: kernel 6 keeps no memory for it (DrUm78's keeps 512 KB) and sets no limit, so a program that names no
+    # buffer size asked for hundreds of MB and got an error. 64 KB kept here cure that. Any other kernel says 512, not 0
+    r=/proc/asound/card0/pcm0c/sub0/prealloc; [ "$(cat $r 2>/dev/null)" = 0 ] && echo 64 > $r
+    [ -f $D/kernels ] || exit 0
+    grep -q '^zram ' /proc/modules && exit 0
+    k="$(uname -r) $(uname -v)"; s=
+    while IFS='|' read -r id dir; do [ "$id" = "$k" ] && s=$dir; done < $D/kernels
+    [ -n "$s" ] || exit 0
+    for m in lz4_compress lz4_decompress lz4 zsmalloc zram; do insmod $D/$s/$m.ko || break; done ;;
+esac
+exit 0
