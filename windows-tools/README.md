@@ -6,7 +6,7 @@
 
 It isn't signed, so Windows may warn you: choose More info, then Run anyway. The zip has its own README.
 
-**Licence:** Copyright Calypso-Now, all rights reserved. Everybody may download it and use it for free, but please don't copy, change or republish it or its code. See [LICENSE](LICENSE).
+**Licence:** Copyright Calypso-Now, all rights reserved. Everybody may download it and use it for free. **It may not be sold,** alone or as part of something else, such as a console or a memory card sold with it on. Please don't copy, change or republish it or its code. See [LICENSE](LICENSE).
 
 The **Warcraft II data maker** belongs to the [Warcraft II page](https://github.com/Calypso-Now/warcraft2-funkey).
 
