@@ -1,179 +1,280 @@
-<!-- ![FunKey OS Build](https://github.com/FunKey-Project/FunKey-OS/workflows/FunKey-OS%20Build/badge.svg) -->
-# FunKey OS
+# Calypso OS for the FunKey S and the RG Nano (beta 2.4)
 
-## Intro
-This repository contains all the sources required to build FunKey OS, the Open-Source firmware at the heart of the [FunKey S retro-gaming console](https://www.funkey-project.com/).
+**Massive, massive gains for your FunKey S and RG Nano.** An extreme improvement over the FunKey-OS it is built on: **6 to 16% more pictures a second** in the two heavy 3D games we measured, about 42 MB of free memory at the home menu instead of about 38 (worked out, [see below](#a-huge-step-up-from-funkey-os)), and the necessary system patches. All of it with an **easy toggle**.
 
-As the FunKey-S console is based on a sophisticated [Allwinner V3s ARM Cortex-A7 1.2GHz CPU](http://www.allwinnertech.com/index.php?c=product&a=index&id=38), an Operating System is mandatory in order to access all the hardware resources without re-inventing the wheel.
+A free fan project by [Calypso-Now](https://github.com/Calypso-Now), and a fork of [DrUm78's FunKey-OS](https://github.com/DrUm78/FunKey-OS) 2.3.0 with our changes on top. It is free and must stay free: some parts may not be sold. **It isn't connected with any game company or console maker. Bring your own game files: no bought games are inside.**
 
-FunKey OS is based on Linux, and is built from scratch using the [buildroot](http://nightly.buildroot.org/) tool that simplifies and automates the process of building a complete Linux system for an embedded system like this.
+**[Kernel 6](#kernel-6-the-part-im-proudest-of)** · **[System Patches](#system-patches-the-necessary-fixes)** · **[Download](#download-and-install)** · **[Everything we changed](CHANGELOG.md)** · **[Three more games](#three-more-games-as-add-ons)** · **[Windows tools](#windows-tools)** · **[Credits and licences](CREDITS.md)**
 
-Technically, Funkey OS is a [buildroot (v2) based external tree](https://buildroot.org/downloads/manual/manual.html#outside-br-custom) for building the bootloader, the Linux kernel and user utilities, as well as the optimized retro-game launcher and console emulators.
+| | |
+|:---:|:---:|
+| <img src="pictures/start_screen.png" width="240" alt="The start screen of Calypso OS"> | <img src="pictures/menu_kernel_6_on.png" width="240" alt="Kernel 6 in the menu, its toggle green"> |
+| <img src="pictures/kernel_6_on.png" width="240" alt="Kernel 6 switched ON"> | <img src="pictures/system_patches_on.png" width="240" alt="System Patches switched ON"> |
+| <img src="pictures/red_storm_battery.png" width="240" alt="A game list in the red storm room, with the bright battery"> | <img src="pictures/mystery_box_room.png" width="240" alt="The same list in the Mystery Box room"> |
 
-## Build host requirements
-Even if the resulting disk image and firmware update files are relatively small (202 MB and 55MB, respectively), the size of the corresponding sources and the compilation by-products tend to be rather large, such that an available disk space of at least 12GB is required during the build.
+## Easy toggle: ours or DrUm78's, whenever you like
 
-And even if the resulting FunKey OS boots in less than 5s, it still requires a considerable amount of time to compile: please account for 1 1/2 hour on a modern multi-core CPU with SSD drives and a decent Internet bandwidth.
+Kernel 6 and System Patches are two apps in **Applications**. Open one, press A, answer "Are you sure?", then turn the console off and on. **Your games and saves stay.** The picture in the menu is green when it's ON and gray when it's OFF.
 
-As the target CPU is probably different from the one running on your build host machine, a process known as [_cross-compilation_](https://en.wikipedia.org/wiki/Cross_compiler) is required for the build, and as the target system will eventually be Linux, this is much better handled on hosts running a Linux-based operating system too.
+| | OFF | ON |
+|---|:---:|:---:|
+| **Kernel 6** | <img src="pictures/menu_kernel_6_off.png" width="240" alt="Kernel 6 with a gray toggle"> | <img src="pictures/menu_kernel_6_on.png" width="240" alt="Kernel 6 with a green toggle"> |
+| **System Patches** | <img src="pictures/menu_system_patches_off.png" width="240" alt="System Patches with a gray toggle"> | <img src="pictures/menu_system_patches_on.png" width="240" alt="System Patches with a green toggle"> |
 
-As a matter of fact, the FunKey OS is meant to be built on a native Ubuntu or Debian Linux host machine (Ubuntu 20.04 LTS in our case, but this should also work with other versions, too). And with only a few changes to the prerequisites, it can certainly be adapted to build on other common Linux distros.
+Both are ON from the start. What OFF brings back is under [Going back](#going-back-to-drum78s-system).
 
-However, if your development machine does not match this setup, there are still several available solutions:
- -  use a lightweight container system such as [Docker](https://www.docker.com/) and run an Ubuntu or Debian Linux container in it
- - use a VM (Virtual Machine) , such as provided by [VirtualBox](https://www.virtualbox.org/) and run an Ubuntu or Debian Linux in it
- - for Windows 10/11 users, use the [WSL2](https://learn.microsoft.com/en-us/windows/wsl/install) (Windows System for Linux 2) subsystem and run an Ubuntu Linux distro in it
+## Kernel 6: the part I'm proudest of
 
-In order to install one of these virtualized environments on your machine, please refer to the corresponding documentation.
+**Massive, massive gains.** The kernel is the heart of the system. I rebuilt it for these two consoles, tested it to pieces, and I think it's the best kernel the FunKey S and the RG Nano have ever had. **It's faster, it leaves more memory for your games, and your OPKs still run.**
 
-## Build on a Physical/Virtual Machine
+The speed fixes were discovered while making a test port of Halo, and that's why this kernel was built. Halo itself is not in the download.
 
-### Prerequisites
-While Buildroot itself will build most host packages it needs for the compilation, some standard Linux utilities are expected to be already installed on the host system. If not already present, you will need to install the following packages beforehand:
- - bash
- - bc
- - binutils
- - build-essential
- - bzip2
- - ca-certificates
- - cpio
- - cvs
- - expect
- - file
- - g++
- - gcc
- - git
- - gzip
- - liblscp-dev
- - libncurses5-dev
- - locales
- - make
- - mercurial
- - openssh-client
- - patch
- - perl
- - procps
- - python
- - python-dev
- - python3
- - python3-dev
- - python3-distutils
- - python3-setuptools
- - rsync
- - rsync
- - sed
- - subversion
- - sudo
- - tar
- - unzip
- - wget
- - which
- - xxd
+**6 to 16% faster in the two heavy games we measured, both far under 60 pictures a second. Same clock, no overclocking:**
 
-On Ubuntu/Debian Linux, this is achieved by running the following command:
-```bash
-$ sudo apt install bash bc binutils build-essential bzip2 ca-certificates cpio cvs expect file g++ gcc git gzip liblscp-dev libncurses5-dev locales make mercurial openssh-client patch perl procps python python-dev python3 python3-dev python3-distutils python3-setuptools rsync rsync sed subversion sudo tar unzip wget which xxd
+| Heavy 3D test game, FunKey S, 1008 MHz | DrUm78's way of sending pictures | Kernel 6 | Gain |
+|---|---|---|---|
+| Crazy Taxi | 22.1 pictures a second | **25.6** | **+16%** |
+| Conker's Bad Fur Day | 18.5 pictures a second | **19.6** | **+6%** |
+
+*Both ways ran on the same new kernel, so this compares how the picture gets to the screen, not two whole systems. Not every game gains that much: Halo and Nazi Zombies needed 1 to 2% less work for each picture, and games already at their limit look the same. Halo gains so little because our own test port already has the screen speed fix built in. Crazy Taxi, Conker and Halo were only used for testing and are not in this release.*
+
+- **Why it's faster.** It turns each picture almost twice as fast (0.39 instead of 0.70 thousandths of a second) and only sends pictures that changed. DrUm78's kernel sends the whole picture 60 times a second, always.
+- **More memory for games.** About 3.6 MB more is free on the FunKey S and about 3.1 MB on the RG Nano. On a console with 64 MB, that's a lot.
+- **Your OPKs just work.** I spent the time to make sure of it. I ran 56 packages by other people on it, unchanged, and **all 56 run**, ten N64 ports among them. Its inside matches DrUm78's kernel in all 4,217 data types they share, so existing OPKs are meant to run as they are. Found one that doesn't? Tell me.
+- **Tough.** 115 programs and 30 more games without a crash. Sound opened and closed 55,079 times without an error. 1.1 GB written and 1.3 GB read back without one wrong byte. I also fixed a fault that could leave a game hanging on a black screen, and a rare crash when a game closes its sound.
+- **Build on it.** The full source, the settings for both consoles and a script that builds it with one command are in [kernel](kernel/BUILD.md). I built both kernels again from exactly those files to be sure nothing is missing. OPKs need nothing special: build them with the normal FunKey SDK.
+- **Change your mind whenever you like.** The app **Kernel 6** switches between my kernel and DrUm78's own, as often as you want. **Your games and saves stay on the card.** Switch, turn the console off and on, done.
+
+None of this would exist without DrUm78. It's DrUm78's Linux 4.14.14 underneath, with the same clock and the same voltage.
+
+*The small print: the 56 packages ran on a FunKey S. Each was started and tried, not played through. Switching off and on again passed on a real FunKey S. On the RG Nano the kernel passed its own, shorter test, but the switch has only run in the emulator. Extra kernel modules that need parts I left out, such as IPv6 or SCSI, are refused. All numbers and tests are in [CHANGELOG.md](CHANGELOG.md#kernel-of-the-funkey-s).*
+
+## System Patches: the necessary fixes
+
+One app, one easy toggle, and these are the fixes that matter most:
+
+| Fix | Without it | With it |
+|---|---|---|
+| **Games keep starting** | after about 825 clicks in the menu nothing starts any more, until you restart | still fine after 2,000 moves and 201 starts |
+| **Speaker protection (FunKey S)** | full volume can ask more of the small speaker than the 0.3 W it is rated for | a safer full volume, and the deep bass it can't play is gone |
+| **Sound put back** | leaving a Game Boy Advance game the quick way can leave the sound settings wrong | the next game sounds right |
+| **B goes back at once** | several presses in MAME and Final Burn Alpha | one press |
+| **Favorites** | a new favorite doesn't always reach the Favorites tab | the star and the tab always match |
+| **Playable DS games** | too slow at the normal speed | 1152 MHz only while a DS game is open, then back to normal |
+
+It also brings your own music in games, clips in the lists, a clear battery with the time left, and Performance Mode. Every patch, with what was wrong, is in [CHANGELOG.md](CHANGELOG.md#system-patches).
+
+## A huge step up from FunKey-OS
+
+Calypso OS keeps DrUm78's system as its base and makes it faster, steadier and easier to use. It would not exist without DrUm78's work.
+
+| | FunKey-OS 2.3.0 | Calypso OS |
+|---|---|---|
+| Sending the picture to the screen | the whole picture, 60 times a second, always | only when it changed |
+| Turning one picture for the screen | 0.70 ms | **0.39 ms** |
+| Crazy Taxi on the FunKey S, same clock, the two ways of sending the picture compared | 22.1 pictures a second | **25.6**, 16% more |
+| Free memory at the home menu, FunKey S | about 38 MB\* | **about 42 MB** |
+| Sound starts that got stuck, in the emulator | 128 of 128 | **none** |
+| Menu clicks before nothing starts any more | about 825 | **still fine after 2,000 moves and 201 starts** |
+| B in MAME and Final Burn Alpha | several presses | **goes back at once** |
+| After a crash of the system | no note of why | **keeps a note of what went wrong** |
+| Unarchiver | zip and plain tar | **also tar.gz, tgz and gz** |
+| Clock app | keeps the whole processor busy | **sleeps until you press a button** |
+| Your own music in games, clips in the lists, own buttons, FPS counter | no | **yes** |
+| Going back | | **easy toggle, see below** |
+
+\* 42 MB was measured on a FunKey S. The 38 MB is worked out from the difference between the two kernels, not read on a console.
+
+Light games that already ran at full speed look the same. The full list is in [CHANGELOG.md](CHANGELOG.md).
+
+## Going back to DrUm78's system
+
+You are never stuck with our version. Kernel 6 and System Patches are an easy toggle, and both ask "Are you sure?" before they change anything. Don't switch the console off while they work.
+
+| What | How | Tested |
+|---|---|---|
+| **Kernel** | Open **Kernel 6** and switch it OFF, then turn the console off and on. You get DrUm78's own kernel. Your games and saves stay, and so does our power-on picture. | Passed on a FunKey S, off and on again. RG Nano: only in the emulator |
+| **System fixes** | Open **System Patches** and switch it OFF, then turn the console off and on. It puts back the files that System Patches saved. Your games and saves stay, and so do the music player and our sound settings. Switch it ON to have the fixes again. | Passed on a FunKey S, off and on again. RG Nano: only in the emulator |
+| **Menu look** | Menu key, SET THEME, and pick one of DrUm78's themes, such as RetroRoomCovers. | Not checked one by one |
+| **Speed** | 1008 MHz is the normal speed, and every start uses it. For DS games, set `ds_1152=off` as described [below](#speed-and-overclocking). | Not tried separately |
+| **Extras** | Music in games is on at first: Menu key, MUSIC, Off, and it stays off. Button Profiles and SHOW FPS are off until you switch them on. | |
+| **Everything** | Copy your games and saves to a PC. Then write [DrUm78's own image](https://github.com/DrUm78/FunKey-OS) to a card, or put your old card back in. This is the only full way back: the switches above leave our apps, ports and tabs on the card. | |
+
+## Please read before installing
+
+**One FunKey S speaker failed during our overclocking tests.** We don't know the exact cause.
+
+To help protect the FunKey's small speaker, we've taken these precautions:
+- The console always starts at its normal 1008 MHz. Faster speeds are your choice.
+- The processor's voltage is never raised above the console's own.
+- On the FunKey S, full volume is set about 2.3 dB under the original maximum and the deepest bass is taken out, because the speaker is rated for only 0.3 W.
+
+The RG Nano's speaker seems sturdier to us, but overclocking is still a risk on both consoles.
+
+This is a beta. Not everything has been tried on a console yet. Back up your SD card first, and use this at your own risk.
+
+## The biggest changes
+
+- **New kernel for both consoles:** faster, with more free memory and without faults that could hang or crash a game. See [Kernel 6](#kernel-6-the-part-im-proudest-of).
+- **You can go back.** Kernel 6 and System Patches each have an easy toggle, and their picture in the menu shows which it is. See [Going back](#going-back-to-drum78s-system).
+- **A menu that keeps working.** Games still start after many starts, B goes back at once in MAME and Final Burn Alpha, and Favorites work with one button.
+- **More systems:** PSP, Nintendo DS (bring your own DraStic), Virtual Boy, TIC-80, Java phone games and many small ones.
+- **Ports of PC games**, most of them made or rebuilt for the 240x240 screen.
+- **Music while you play**, with two free songs to start with and room for your own, short clips in the game lists, eight new rooms for the menu, and your own buttons for every game.
+- **A battery you can read:** bright, on a black bar, the same on the home wheel and inside every list. The time left counts down and no longer jumps up.
+- **Fixed apps:** Unarchiver now opens tar.gz, tgz and gz files too, Clock no longer keeps the processor busy, and Commander ++ can edit text files.
+- **A tidier second launcher:** GMenu2X has a TOOLS tab, emulators under emulators, icons that aren't cut off, and four zombie wallpapers.
+
+The full list, with what was wrong and what you notice, is in [CHANGELOG.md](CHANGELOG.md).
+
+## Download and install
+
+*The downloads and the pages of the three add-on games aren't up yet. They come with the release.*
+
+Get the file for **your** console from the [releases page](https://github.com/Calypso-Now/Calypso-OS/releases):
+
+| File | For | Size |
+|---|---|---|
+| `Calypso-OS-beta-2.4-FunKey-S.zip` | only the FunKey S | follows with the final file |
+| `Calypso-OS-beta-2.4-RG-Nano.zip` | only the RG Nano | follows with the final file |
+| `Windows-Clip-Maker-1.1.zip` | makes clips for the game lists, on a Windows PC | 27 KB |
+| `Calypso-OS-beta-2.4-source.zip` | the source code of the open parts | follows with the final file |
+
+To check your download, compare its SHA-256 (in Windows: `certutil -hashfile "the file" SHA256`):
+
+```
+FunKey S   follows with the final file
+RG Nano    follows with the final file
 ```
 
-### How to get the sources
-When using either physical or virtual Linux machines, you must clone the FunKey OS repository from Github (here we place it into a `FunKey-OS` directory):
+1. Use a **spare** card of 8 GB or more. Writing erases it. Keep your present card as it is, so you can always go back.
+2. Unpack the `.zip`. Open Rufus, balenaEtcher or Win32 Disk Imager, pick the `.img` file from it and the SD card, check the drive letter, and write it.
+3. If Windows then offers to format a drive, choose Cancel.
+4. Put the card in the console and switch it on. The first start makes the card its full size and can take longer.
 
-```bash
-$ git clone https://github.com/DrUm78/FunKey-OS.git FunKey-OS
-```
+**If it doesn't start:** hold START + FN while switching on. That opens DrUm78's recovery. Or put your old card back in.
 
-Then enter into the created directory:
+**Updates by DrUm78** (files that start with `FunKey-` and end with `.fwu`) still work, but they put DrUm78's system in the place of this one. The files on your card stay.
 
-```bash
-$ cd FunKey-OS
-```
+**Packages by others** (`.opk`) run here too. Copy them into Applications, Native games or PORTS.
 
-### Build the disk image & firmware update files
-You may now build your FunKey with:
+**USB cable link:** the console's network over the USB cable is switched on. To switch it off, delete the empty file `usbnet` from the top folder of the card.
 
-```bash
-$ make sdk all
-```
-This may take a while (~1h30), so consider getting yourself a cup, a glass or a bottle of your favorite beverage ;-)
+## Your own games
 
-<ins>Note</ins>: you will need to have access to the network, since buildroot will download the package sources.
+No bought games, no system files (BIOS) and no DraStic are inside.
 
-### Result of the build
-After building, you should obtain the SD Card image `FunKey-sdcard-X.Y.Z.img` and the firmware update file `FunKey-rootfs-X.Y.fwu` in the `images` directory.
+- Copy your games into the folder of their system on the card.
+- Ports that need the files of the bought game: `GAME FILES.txt` in PORTS and in Native games on the card says which files and where.
+- System files: `SYSTEM FILES.txt` on the card.
+- Nintendo DS: bring your own copy of DraStic. The DS tab says how.
 
-## Build in a container
+**Ready to play:** Nazi Zombies: Portable, Battlegrounds 3, BlockOut II, Doom (the free first episode) and small free games for the old consoles. The app **Install Free Games** puts more on the card, with their pictures and clips. It never overwrites a game or a save.
 
-### Prerequisites
-When using a Docker container, all the prerequisites are automatically installed.
+*Nazi Zombies: Portable is a free fan-made game by the [NZ:P Team](https://github.com/nzp-team). It isn't connected with, or approved by, Activision or Treyarch.*
 
-### How to get the sources
-When using a Docker container, you must first create a new directory (here we create a `FunKey-OS` directory) and get the FunKey OS [Dockerfile](https://github.com/DrUm78/FunKey-OS/blob/master/docker/Dockerfile):
-```bash
-$ mkdir FunKey-OS
-$ cd FunKey-OS
-$ wget https://raw.githubusercontent.com/DrUm78/FunKey-OS/master/docker/Dockerfile -o Dockerfile
-```
+**Ready for your own files:** Doom II, Final Doom, Wolfenstein 3D, Quake, Quake II, Quake III Arena, Half-Life, Blood, Dark Forces, Caesar III, OpenTyrian (Tyrian 2.1, a free download from its makers).
 
-You must then build the docker image (don't forget the final dot!):
-```bash
-$ docker build -t DrUm78/funkey-os .
-```
+The Dooms, Wolfenstein 3D and the Quake games are in the tab **Native games**, the other ports in **PORTS**. The tab **Libretro** holds only emulators.
 
-### Build the disk image & firmware update files
-You may now build your FunKey with:
-```bash
-$ docker run --name funkey-os DrUm78/funkey-os
-```
+## Three more games, as add-ons
 
-Or alternatively, you can run it in the background with:
-```bash
-$ docker run -d --name funkey-os DrUm78/funkey-os
-```
+These ports are not on the card image. Each has its own page with a small add-on: copy it to the card and the game shows up in PORTS. They need your own game files too.
 
-If you launch it in the background, you can still follow what is going on with either:
-```bash
-$ docker top funkey-os
-```
-Or:
-```bash
-$ docker logs funkey-os
-```
+| Game | You need | Page |
+|---|---|---|
+| **Counter-Strike** 1.6, against bots | your `cstrike` folder **and** Half-Life's `valve` folder | [counter-strike-funkey](https://github.com/Calypso-Now/counter-strike-funkey) |
+| **Warcraft II** | your Battle.net Edition, converted once with our Windows tool | [warcraft2-funkey](https://github.com/Calypso-Now/warcraft2-funkey) |
+| **Age of Empires II** | your CD of 1999 | [age-of-empires-2-funkey](https://github.com/Calypso-Now/age-of-empires-2-funkey) |
 
-This may take a while (~1h30), so consider getting yourself a cup, a glass or a bottle of your favorite beverage ;-)
+## Music Everywhere
 
-<ins>Note</ins>: you will need to have access to the network, since buildroot will download the package sources.
+Two free country songs by Jason Shaw ([Audionautix.com](https://audionautix.com)) are on the card: *Back To The Woods* and *Tennessee Hayride*, both [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). For your own, put `.mp3`, `.ogg` or `.flac` files in the **Music** folder at the top of the card. In a game press the Menu key and open MUSIC. It works in the emulators that use picoarch and in our own ports. The first time, music is on in our ports and off in the emulators. After that it stays where you put it, and the volumes are the same in every game.
 
-### Result of the build
-After building, you can copy the SD Card image `sdcard.img` and the firmware update file `FunKey-rootfs-X.Y.fwu` from the container into the host current directory:
-```bash
-$ mkdir images
-$ docker cp funkey-os:/home/funkey/FunKey-OS/images/FunKey-sdcard-X.Y.Z.img images/
-$ docker cp funkey-os:/home/funkey/FunKey-OS/images/FunKey-rootfs-X.Y.Z.fwu images/
-```
+## Sound
 
-## How to write to the SD card
-You can copy the bootable `images/sdcard.img` onto an SD card using "dd":
+- FunKey S: full volume is about 2.3 dB under the original maximum, and bass under 300 Hz is cut, because the small speaker can't play it and it only costs power.
+- RG Nano: full volume is one small step (1.16 dB) lower.
 
-```bash
-$ sudo dd if=images/FunKey-sdcard-X.Y.Z.img of=/dev/sdX
-```
-<ins>Warning</ins>: Please make sure that */dev/sdX* device corresponds to your SD Card, otherwise you may wipe out one of your hard drive partitions!
+## Preview clips
 
-Alternatively, you can use the Balena-Etcher graphical tool to burn the image
-to the SD card safely and on any platform:
+Short clips play in the game lists. Every included game and port has a picture and a clip. We recorded the clips ourselves, from the games as they run. For your own games, make clips with the Windows Clip Maker below.
 
-https://www.balena.io/etcher/
+## Windows tools
 
-Once the SD card is burnt, insert it into your FunKey S console slot, and
-power it up. Your new system should come up now and start a console on
-the UART0 serial port and display the retro game launcher on the graphical screen.
+Free to use, for your PC:
 
-## How to update the FunKey S firmware
-It is possible to update a FunKey-S over USB:
- - Connect the FunKey S console to your host machine using the USB cable
- - From the retro-game launcher, press the **ON/OFF** button to access the menu
- - Using the **Up/Down** keys, select the "**MOUNT USB**" screen ad press the "**A**" key twice to mount the FunKey S on your machine as an USB mass storage drive
- - Drag and drop the images/FunKey-rootfs-X.Y.fwu file into it
- - When finished, eject the USB mass storage from your host machine
- - Back on the FunKey S console, press the "**A**" key twice to eject the USB mass storage drive
- - The FunKey S console will automatically detect the firmware update file and proceed with the update before returning to the retro game launcher screen once finished
+- **Windows Clip Maker**, in the folder [windows-tools](windows-tools) and with every release, turns your own game videos into clips for the game lists (130x130, about 6 seconds), a whole folder at once. It needs `ffmpeg.exe`, which is not included, and it doesn't download any videos.
+- **Warcraft II data maker** converts your own Warcraft II for the port. It is on the [Warcraft II page](https://github.com/Calypso-Now/warcraft2-funkey).
+
+They have only been tried on a single Windows PC so far. They aren't signed, so Windows may warn you.
+
+## Speed and overclocking
+
+1008 MHz is the console's normal speed, and every start is at 1008. **Performance Mode** changes it. The voltage always stays the console's own.
+
+> **⚠️ WARNING: DO NOT USE ANYTHING ABOVE 1152 MHz FOR NORMAL PLAY. IT IS EXPERIMENTAL.**
+> The chip is rated for 1.2 GHz: 1200 MHz is right at that limit, 1248 and 1296 MHz are past it. The console can freeze and you can lose unsaved data. We can't rule out damage. If you try it anyway, it is at your own risk. Never raise the voltage.
+
+| 1152 MHz: passed all our tests | 1200 MHz: experimental | The warning before it starts |
+|---|---|---|
+| ![Performance Mode at 1152 MHz](pictures/performance_1152.png) | ![Performance Mode at 1200 MHz, marked experimental](pictures/performance_1200.png) | ![Warning before 1200 MHz](pictures/performance_1200_warning.png) |
+
+**1152 MHz ran without a problem in all our tests.** That is about an hour of logged testing: on an RG Nano 15 minutes of Conker's Bad Fur Day without a break, about 20 minutes of shorter runs before that and about 17 minutes of a Nintendo DS game; on a FunKey S about 5 minutes of a DS game. No freeze, no error, 33 °C at most in the Conker run. It also stays under the 1.2 GHz the chip is rated for. Every console is a little different, so this is no promise for yours.
+
+**For most games it isn't worth much.** Conker shows it best. Same spot in the level, pictures a second:
+
+| Speed | Lowest | Average | Highest | Average against 1008 |
+|---|---|---|---|---|
+| 1008 MHz (normal) | 13.1 | 18.6 | 25.4 | |
+| 1152 MHz | 15.0 | 21.0 | 28.5 | +13% |
+| 1200 MHz | 15.5 | 21.8 | 29.6 | +17% |
+| 1248 MHz | 16.1 | 22.3 | 29.9 | +20% |
+| 1296 MHz | 16.7 | 22.8 | 30.0 | +23% |
+
+That is 2 to 4 pictures a second more. In a full 15 minute run, 1152 MHz gave 19.9 instead of 17.8 on average (+12%).
+
+**Nintendo DS is where it helped.** In our experience it really made DS games more playable. New Super Mario Bros., first stretch of the first level, speed in percent of a real DS:
+
+| Speed | Lowest | Average | Highest |
+|---|---|---|---|
+| 1008 MHz | 41% | 79% | 103% |
+| 1152 MHz | 35% | 88% | 107% |
+| 1248 MHz | 52% | 92% | 106% |
+
+That's why DS games go to 1152 MHz by themselves here, and back to 1008 when you leave them. To switch that off, set `ds_1152=off` in `FunKey/.system_patches.cfg` and run System Patches once.
+
+How to read these numbers:
+- All of them come from **one RG Nano**, at its own unchanged 1.25 V.
+- Conker: 1200, 1248 and 1296 MHz each ran once for about a quarter of an hour, plus 2 minutes of checking in the menu. All three were clean, but one short run doesn't prove that a speed is stable for hours. The game never shows more than 30 pictures a second. The 1296 row comes from a second round and was converted to match the first.
+- DS: played by hand, a different run each time, so these are rough. The step from 1152 to 1248 is too small to be sure of.
+- **1200, 1248 and 1296 MHz are above the 1.2 GHz rating or right at it.** They are here as test results, not as advice. Performance Mode marks them EXPERIMENTAL, asks before it uses them, and never saves them. We never tested them on a FunKey S.
+
+## Not finished yet
+
+- **On the RG Nano** the switches of System Patches and Kernel 6 have only run in the emulator.
+- **Beta 2.4** has only started in the emulator so far. Beta 2.2 ran from a real card on a FunKey S and an RG Nano. The switches passed on a real FunKey S with beta 2.1, off and on.
+- More in [CHANGELOG.md](CHANGELOG.md#being-worked-on).
+
+## Name and branding
+
+The name "Calypso OS" and its logo are not covered by the software licences. If you build your own system from the open parts, please give it another name. This doesn't limit any right the GPL or the other licences give you.
+
+## Licences and source code
+
+Every part keeps its own licence, see [CREDITS.md](CREDITS.md).
+
+- **Open parts:** the kernel, the menu, the emulators, the ports and everything else built on open code stay open. Their source code belongs to every release: `Calypso-OS-beta-2.4-source.zip`, and the kernel is also in the folder [kernel](kernel/BUILD.md). You may use, change and pass on these parts under their own licences.
+- **Our own apps,** such as System Patches, Performance Mode, Battery Style and Windows Clip Maker: copyright Calypso-Now, all rights reserved. Everybody may download and use them for free. **They may not be sold,** alone or as part of something else, such as a console or a memory card sold with them on. Please don't copy, change or republish them or their code. The [full list](CREDITS.md#our-own-apps) is in the credits.
+- **So nobody may sell the finished images,** or a console or card with them on: they hold our own apps, and also other parts that may not be sold, such as Half-Life's game code, Blood and Nazi Zombies. This says nothing against the open parts on their own: the GPL allows selling those, with their source.
+- Please share the link to this page instead of the image files.
+
+This is a fork. The file [LICENSE](https://github.com/DrUm78/FunKey-OS/blob/master/LICENSE) is DrUm78's and covers the FunKey-OS build system, not our own apps. DrUm78's build system and its history are here unchanged, and DrUm78's own page is now [README_FunKey-OS.md](README_FunKey-OS.md). Running that build gives you DrUm78's FunKey-OS, not Calypso OS.
+
+## Free fan project, and who to contact
+
+- Calypso OS is made by fans, for free. The images and our own apps may not be sold, see [the licences](#licences-and-source-code).
+- It isn't connected with, approved by or paid by any game company, console maker or the makers of the original firmware. Game and console names belong to their owners and are only used to say what runs here.
+- No bought games, system files or company music are included. Please use files from your own copies.
+- **Is something of yours in here and you don't want that?** Open an issue on this GitHub page and say which part. We'll take it out.
+- Questions and faults: also as an issue on this page. Please don't ask DrUm78 or the makers of the games about this version.
