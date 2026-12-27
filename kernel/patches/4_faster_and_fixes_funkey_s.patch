@@ -1,0 +1,2446 @@
+diff --git a/arch/arm/Kconfig.debug b/arch/arm/Kconfig.debug
+index 954ba8b81..8421d0165 100644
+--- a/arch/arm/Kconfig.debug
++++ b/arch/arm/Kconfig.debug
+@@ -21,7 +21,7 @@ config ARM_PTDUMP
+ # traces, you can get a slightly smaller kernel by setting this option to
+ # n, but then RMK will have to kill you ;).
+ config FRAME_POINTER
+-	bool
++	bool "Keep a frame pointer in every function (call lists in crash reports)" if EXPERT && !ARM_UNWIND
+ 	depends on !THUMB2_KERNEL
+ 	default y if !ARM_UNWIND || FUNCTION_GRAPH_TRACER
+ 	help
+diff --git a/arch/arm/Makefile b/arch/arm/Makefile
+index 36ae44545..02f033490 100644
+--- a/arch/arm/Makefile
++++ b/arch/arm/Makefile
+@@ -99,6 +99,7 @@ tune-$(CONFIG_CPU_SA1100)	=-mtune=strongarm1100
+ tune-$(CONFIG_CPU_XSCALE)	=$(call cc-option,-mtune=xscale,-mtune=strongarm110) -Wa,-mcpu=xscale
+ tune-$(CONFIG_CPU_XSC3)		=$(call cc-option,-mtune=xscale,-mtune=strongarm110) -Wa,-mcpu=xscale
+ tune-$(CONFIG_CPU_FEROCEON)	=$(call cc-option,-mtune=marvell-f,-mtune=xscale)
++tune-$(CONFIG_MACH_SUN8I)	=$(call cc-option,-mtune=cortex-a7)
+ tune-$(CONFIG_CPU_V6)		=$(call cc-option,-mtune=arm1136j-s,-mtune=strongarm)
+ tune-$(CONFIG_CPU_V6K)		=$(call cc-option,-mtune=arm1136j-s,-mtune=strongarm)
+ 
+diff --git a/arch/arm/include/asm/stacktrace.h b/arch/arm/include/asm/stacktrace.h
+index 2d76a2e29..d291cdc97 100644
+--- a/arch/arm/include/asm/stacktrace.h
++++ b/arch/arm/include/asm/stacktrace.h
+@@ -25,6 +25,10 @@ void arm_get_current_stackframe(struct pt_regs *regs, struct stackframe *frame)
+ }
+ 
+ extern int unwind_frame(struct stackframe *frame);
++#if !defined(CONFIG_FRAME_POINTER) && !defined(CONFIG_ARM_UNWIND)
++#define STACK_WITHOUT_FRAMES
++extern bool is_return_address(unsigned long addr);
++#endif
+ extern void walk_stackframe(struct stackframe *frame,
+ 			    int (*fn)(struct stackframe *, void *), void *data);
+ 
+diff --git a/arch/arm/kernel/process.c b/arch/arm/kernel/process.c
+index d96714e18..a597c3cb7 100644
+--- a/arch/arm/kernel/process.c
++++ b/arch/arm/kernel/process.c
+@@ -308,6 +308,18 @@ unsigned long get_wchan(struct task_struct *p)
+ 	frame.lr = 0;			/* recovered from the stack */
+ 	frame.pc = thread_saved_pc(p);
+ 	stack_page = (unsigned long)task_stack_page(p);
++#ifdef STACK_WITHOUT_FRAMES
++	/* the first caller on the stack that is not the scheduler itself */
++	for (; frame.sp >= stack_page && !(frame.sp & 3) &&
++	       frame.sp < stack_page + THREAD_SIZE && count < 256;
++	     frame.sp += 4, count++) {
++		unsigned long addr = READ_ONCE_NOCHECK(*(unsigned long *)frame.sp);
++
++		if (is_return_address(addr) && !in_sched_functions(addr))
++			return addr;
++	}
++	return 0;
++#endif
+ 	do {
+ 		if (frame.sp < stack_page ||
+ 		    frame.sp >= stack_page + THREAD_SIZE ||
+diff --git a/arch/arm/kernel/stacktrace.c b/arch/arm/kernel/stacktrace.c
+index 65228bf4c..9364f8826 100644
+--- a/arch/arm/kernel/stacktrace.c
++++ b/arch/arm/kernel/stacktrace.c
+@@ -1,4 +1,5 @@
+ #include <linux/export.h>
++#include <linux/kernel.h>
+ #include <linux/sched.h>
+ #include <linux/sched/debug.h>
+ #include <linux/stacktrace.h>
+@@ -43,6 +44,25 @@ int notrace unwind_frame(struct stackframe *frame)
+ 
+ 	return 0;
+ }
++#elif !defined(CONFIG_ARM_UNWIND)
++/* neither frame pointers nor unwind tables: only the innermost place is known */
++int notrace unwind_frame(struct stackframe *frame)
++{
++	return -EINVAL;
++}
++
++/* Does this word from a stack point behind a call (bl or blx) in the kernel? */
++bool notrace is_return_address(unsigned long addr)
++{
++	u32 insn;
++
++	if ((addr & 3) || !__kernel_text_address(addr) ||
++	    !__kernel_text_address(addr - 4))
++		return false;
++	insn = *(u32 *)(addr - 4);
++	return (insn & 0x0f000000) == 0x0b000000 ||
++	       (insn & 0x0ffffff0) == 0x012fff30;
++}
+ #endif
+ 
+ void notrace walk_stackframe(struct stackframe *frame,
+diff --git a/arch/arm/kernel/traps.c b/arch/arm/kernel/traps.c
+index 0fcd82f01..79362c0b8 100644
+--- a/arch/arm/kernel/traps.c
++++ b/arch/arm/kernel/traps.c
+@@ -36,6 +36,7 @@
+ #include <asm/traps.h>
+ #include <asm/ptrace.h>
+ #include <asm/unwind.h>
++#include <asm/stacktrace.h>
+ #include <asm/tls.h>
+ #include <asm/system_misc.h>
+ #include <asm/opcodes.h>
+@@ -102,7 +103,7 @@ void dump_backtrace_stm(u32 *stack, u32 instruction)
+  * physical memory.  If it is not there, then we can't dump
+  * out any information relating to the stack.
+  */
+-static int verify_stack(unsigned long sp)
++static int __maybe_unused verify_stack(unsigned long sp)
+ {
+ 	if (sp < PAGE_OFFSET ||
+ 	    (sp > (unsigned long)high_memory && high_memory != NULL))
+@@ -205,6 +206,43 @@ static inline void dump_backtrace(struct pt_regs *regs, struct task_struct *tsk)
+ {
+ 	unwind_backtrace(regs, tsk);
+ }
++#elif defined(STACK_WITHOUT_FRAMES)
++/*
++ * Without frame pointers: name every return address that is found on the stack.
++ * Some can be left over from earlier calls.
++ */
++static void dump_backtrace(struct pt_regs *regs, struct task_struct *tsk)
++{
++	unsigned long sp, low, end;
++	int lines = 0;
++
++	if (!tsk)
++		tsk = current;
++
++	if (regs)
++		sp = regs->ARM_sp;
++	else if (tsk != current)
++		sp = thread_saved_sp(tsk);
++	else
++		sp = current_stack_pointer;
++
++	low = (unsigned long)task_stack_page(tsk);
++	end = low + THREAD_SIZE;
++	if (sp < low || sp >= end) {
++		printk("Calls: the stack pointer 0x%08lx is not on the stack\n", sp);
++		return;
++	}
++
++	printk("Calls found on the stack:\n");
++	for (sp = ALIGN(sp, 4); sp < end && lines < 48; sp += 4) {
++		unsigned long addr = READ_ONCE_NOCHECK(*(unsigned long *)sp);
++
++		if (is_return_address(addr)) {
++			printk(" [<%08lx>] %pS\n", addr, (void *)addr);
++			lines++;
++		}
++	}
++}
+ #else
+ static void dump_backtrace(struct pt_regs *regs, struct task_struct *tsk)
+ {
+@@ -285,7 +323,8 @@ static int __die(const char *str, int err, struct pt_regs *regs)
+ 
+ 	if (!user_mode(regs) || in_interrupt()) {
+ 		dump_mem(KERN_EMERG, "Stack: ", regs->ARM_sp,
+-			 THREAD_SIZE + (unsigned long)task_stack_page(tsk));
++			 min(regs->ARM_sp + 512, THREAD_SIZE +
++			     (unsigned long)task_stack_page(tsk)));
+ 		dump_backtrace(regs, tsk);
+ 		dump_instr(KERN_EMERG, regs);
+ 	}
+diff --git a/arch/arm/mach-sunxi/Makefile b/arch/arm/mach-sunxi/Makefile
+index 27b168f12..5399feaca 100644
+--- a/arch/arm/mach-sunxi/Makefile
++++ b/arch/arm/mach-sunxi/Makefile
+@@ -1,2 +1,3 @@
+ obj-$(CONFIG_ARCH_SUNXI) += sunxi.o
++obj-$(CONFIG_ARCH_SUNXI) += last_kmsg.o
+ obj-$(CONFIG_SMP) += platsmp.o
+diff --git a/arch/arm/mach-sunxi/last_kmsg.c b/arch/arm/mach-sunxi/last_kmsg.c
+new file mode 100644
+index 000000000..4012c3350
+--- /dev/null
++++ b/arch/arm/mach-sunxi/last_kmsg.c
+@@ -0,0 +1,174 @@
++/*
++ * last_kmsg.c - the last words of the kernel survive a restart
++ *
++ * The first 16 KB of memory are kept free by arm_mm_memblock_reserve(). When
++ * the kernel crashes, the end of its log is written there. A restart leaves
++ * the memory as it is, so the next start can show it in /proc/last_kmsg:
++ * how the last run ended and, after a crash, what the kernel said.
++ *
++ * Nothing is written to the card, and nothing runs while all is well.
++ *
++ * This file is licensed under the terms of the GNU General Public License
++ * version 2.
++ */
++#define pr_fmt(fmt) "last_kmsg: " fmt
++
++#include <linux/kernel.h>
++#include <linux/init.h>
++#include <linux/kmsg_dump.h>
++#include <linux/proc_fs.h>
++#include <linux/reboot.h>
++#include <linux/seq_file.h>
++#include <linux/slab.h>
++
++#include <asm/cacheflush.h>
++#include <asm/memory.h>
++
++/*
++ * The boot loader finds out the size of the memory by writing to its start and
++ * to some powers of two after it. There are none between 8 and 16 KB.
++ */
++#define RECORD_START	0x2040
++#define RECORD_END	0x4000
++#define RECORD_MAGIC	0x4b4c5753
++
++enum {
++	RUNNING = 1,		/* no word about how it ended: cut off */
++	ENDED,			/* restart or power off, all well */
++	CRASHED,		/* the text is there */
++	ENDED_AFTER_FAULT,	/* ended well, but there was a fault before */
++};
++
++/*
++ * Every number is kept three times. The memory is not refreshed for a moment
++ * while the console restarts, a bit may flip.
++ */
++struct record {
++	u32 magic[3];
++	u32 state[3];
++	u32 len[3];
++	u32 starts[3];
++	char text[];
++};
++
++#define RECORD		((struct record *)__va(PHYS_OFFSET + RECORD_START))
++#define RECORD_ROOM	(RECORD_END - RECORD_START - sizeof(struct record))
++
++static char *last_text;
++static u32 last_len, last_state, starts;
++
++static u32 get(const u32 *v)
++{
++	return (v[0] & v[1]) | (v[0] & v[2]) | (v[1] & v[2]);
++}
++
++static void put(u32 *v, u32 value)
++{
++	v[0] = v[1] = v[2] = value;
++}
++
++static void record_to_memory(void)
++{
++	__cpuc_flush_dcache_area(RECORD, RECORD_END - RECORD_START);
++}
++
++/* called by a crash, with interrupts off and possibly in an interrupt */
++static void last_kmsg_dump(struct kmsg_dumper *dumper,
++			   enum kmsg_dump_reason reason)
++{
++	size_t len = 0;
++
++	put(RECORD->state, CRASHED);
++	put(RECORD->len, 0);
++	kmsg_dump_get_buffer(dumper, false, RECORD->text, RECORD_ROOM, &len);
++	put(RECORD->len, len);
++	record_to_memory();
++}
++
++static struct kmsg_dumper last_kmsg_dumper = {
++	.dump		= last_kmsg_dump,
++	.max_reason	= KMSG_DUMP_OOPS,
++};
++
++/* an orderly restart or power off */
++static int last_kmsg_end(struct notifier_block *nb, unsigned long action,
++			 void *data)
++{
++	put(RECORD->state, get(RECORD->state) == CRASHED ?
++	    ENDED_AFTER_FAULT : ENDED);
++	record_to_memory();
++	return NOTIFY_DONE;
++}
++
++static struct notifier_block last_kmsg_nb = {
++	.notifier_call	= last_kmsg_end,
++};
++
++static int last_kmsg_show(struct seq_file *m, void *v)
++{
++	static const char * const how[] = {
++		"nothing is known, the console was without power",
++		"cut off without a word (no crash of the kernel)",
++		"well",
++		"with a crash",
++		"well, but there was a fault before",
++	};
++
++	seq_printf(m, "last run ended: %s\nstarts since power on: %u\n",
++		   how[last_state], starts);
++	if (last_text) {
++		seq_puts(m, "last words:\n");
++		seq_write(m, last_text, last_len);
++	}
++	return 0;
++}
++
++static int last_kmsg_open(struct inode *inode, struct file *file)
++{
++	return single_open(file, last_kmsg_show, NULL);
++}
++
++static const struct file_operations last_kmsg_fops = {
++	.open		= last_kmsg_open,
++	.read		= seq_read,
++	.llseek		= seq_lseek,
++	.release	= single_release,
++};
++
++static int __init last_kmsg_init(void)
++{
++	struct record *r = RECORD;
++	u32 i;
++
++	if (get(r->magic) == RECORD_MAGIC) {
++		last_state = get(r->state);
++		starts = get(r->starts);
++		if (last_state > ENDED_AFTER_FAULT)
++			last_state = 0;
++	}
++	starts++;
++
++	if (last_state == CRASHED || last_state == ENDED_AFTER_FAULT) {
++		last_len = min_t(u32, get(r->len), RECORD_ROOM);
++		last_text = kmemdup(r->text, last_len, GFP_KERNEL);
++		for (i = 0; last_text && i < last_len; i++)
++			if (last_text[i] != '\n' && last_text[i] != '\t' &&
++			    (last_text[i] < ' ' || last_text[i] > '~'))
++				last_text[i] = '?';
++		pr_warn("the last run %s, see /proc/last_kmsg\n",
++			last_state == CRASHED ? "ended with a crash" :
++						"had a fault");
++	}
++
++	put(r->magic, RECORD_MAGIC);
++	put(r->state, RUNNING);
++	put(r->len, 0);
++	put(r->starts, starts);
++	record_to_memory();
++
++	kmsg_dump_register(&last_kmsg_dumper);
++	register_reboot_notifier(&last_kmsg_nb);
++	proc_create("last_kmsg", 0444, NULL, &last_kmsg_fops);
++	return 0;
++}
++fs_initcall(last_kmsg_init);
+diff --git a/arch/arm/mm/dma-mapping.c b/arch/arm/mm/dma-mapping.c
+index fcf1473d6..87d02a702 100644
+--- a/arch/arm/mm/dma-mapping.c
++++ b/arch/arm/mm/dma-mapping.c
+@@ -381,7 +381,7 @@ static void __dma_free_remap(void *cpu_addr, size_t size)
+ 			VM_ARM_DMA_CONSISTENT | VM_USERMAP);
+ }
+ 
+-#define DEFAULT_DMA_COHERENT_POOL_SIZE	SZ_256K
++#define DEFAULT_DMA_COHERENT_POOL_SIZE	SZ_64K
+ static struct gen_pool *atomic_pool;
+ 
+ static size_t atomic_pool_size = DEFAULT_DMA_COHERENT_POOL_SIZE;
+diff --git a/drivers/block/loop.c b/drivers/block/loop.c
+index 85de67334..8802e0940 100644
+--- a/drivers/block/loop.c
++++ b/drivers/block/loop.c
+@@ -76,10 +76,21 @@
+ #include <linux/miscdevice.h>
+ #include <linux/falloc.h>
+ #include <linux/uio.h>
++#include <linux/memory_short.h>
+ #include "loop.h"
+ 
+ #include <linux/uaccess.h>
+ 
++/*
++ * Game files (OPK) are read through a loop device. Every block then lies in
++ * memory twice, packed in the page cache of the OPK file and unpacked in that of
++ * the game's file. 1: when memory is short, read the OPK straight from the card,
++ * without the packed copy and without reading ahead. 2: always. 0: never, the
++ * old way. Only for files that are used read only.
++ */
++static unsigned int direct_when_short __read_mostly = 1;
++module_param(direct_when_short, uint, 0644);
++
+ static DEFINE_IDR(loop_index_idr);
+ static DEFINE_MUTEX(loop_index_mutex);
+ 
+@@ -171,7 +182,7 @@ static void __loop_update_dio(struct loop_device *lo, bool dio)
+ 	struct inode *inode = mapping->host;
+ 	unsigned short sb_bsize = 0;
+ 	unsigned dio_align = 0;
+-	bool use_dio;
++	bool use_dio, can_dio, may_dio;
+ 
+ 	if (inode->i_sb->s_bdev) {
+ 		sb_bsize = bdev_logical_block_size(inode->i_sb->s_bdev);
+@@ -188,23 +199,20 @@ static void __loop_update_dio(struct loop_device *lo, bool dio)
+ 	 * direct I/O may be switched runtime at that time because most
+ 	 * of requests in sane applications should be PAGE_SIZE aligned
+ 	 */
+-	if (dio) {
+-		if (queue_logical_block_size(lo->lo_queue) >= sb_bsize &&
+-				!(lo->lo_offset & dio_align) &&
+-				mapping->a_ops->direct_IO &&
+-				!lo->transfer)
+-			use_dio = true;
+-		else
+-			use_dio = false;
+-	} else {
+-		use_dio = false;
+-	}
+-
+-	if (lo->use_dio == use_dio)
++	can_dio = queue_logical_block_size(lo->lo_queue) >= sb_bsize &&
++		  !(lo->lo_offset & dio_align) &&
++		  mapping->a_ops->direct_IO &&
++		  !lo->transfer;
++	use_dio = dio && can_dio;
++	may_dio = can_dio && S_ISREG(inode->i_mode) && inode->i_sb->s_bdev &&
++		  (lo->lo_flags & LO_FLAGS_READ_ONLY);
++
++	if (lo->use_dio == use_dio && lo->may_dio == may_dio)
+ 		return;
+ 
+ 	/* flush dirty pages before changing direct IO */
+-	vfs_fsync(file, 0);
++	if (lo->use_dio != use_dio)
++		vfs_fsync(file, 0);
+ 
+ 	/*
+ 	 * The flag of LO_FLAGS_DIRECT_IO is handled similarly with
+@@ -213,13 +221,16 @@ static void __loop_update_dio(struct loop_device *lo, bool dio)
+ 	 */
+ 	blk_mq_freeze_queue(lo->lo_queue);
+ 	lo->use_dio = use_dio;
+-	if (use_dio) {
++	lo->may_dio = may_dio;
++	/* one request for a whole squashfs block instead of one for every KB */
++	if (use_dio || may_dio)
+ 		queue_flag_clear_unlocked(QUEUE_FLAG_NOMERGES, lo->lo_queue);
+-		lo->lo_flags |= LO_FLAGS_DIRECT_IO;
+-	} else {
++	else
+ 		queue_flag_set_unlocked(QUEUE_FLAG_NOMERGES, lo->lo_queue);
++	if (use_dio)
++		lo->lo_flags |= LO_FLAGS_DIRECT_IO;
++	else
+ 		lo->lo_flags &= ~LO_FLAGS_DIRECT_IO;
+-	}
+ 	blk_mq_unfreeze_queue(lo->lo_queue);
+ }
+ 
+@@ -266,7 +277,7 @@ static int lo_write_bvec(struct file *file, struct bio_vec *bvec, loff_t *ppos)
+ 	struct iov_iter i;
+ 	ssize_t bw;
+ 
+-	iov_iter_bvec(&i, ITER_BVEC, bvec, 1, bvec->bv_len);
++	iov_iter_bvec(&i, ITER_BVEC | WRITE, bvec, 1, bvec->bv_len);
+ 
+ 	file_start_write(file);
+ 	bw = vfs_iter_write(file, &i, ppos, 0);
+@@ -414,18 +425,20 @@ static int lo_read_transfer(struct loop_device *lo, struct request *rq,
+ 	return ret;
+ }
+ 
+-static int lo_discard(struct loop_device *lo, struct request *rq, loff_t pos)
++static int lo_fallocate(struct loop_device *lo, struct request *rq, loff_t pos,
++			int mode)
+ {
+ 	/*
+-	 * We use punch hole to reclaim the free space used by the
+-	 * image a.k.a. discard. However we do not support discard if
+-	 * encryption is enabled, because it may give an attacker
+-	 * useful information.
++	 * We use fallocate to manipulate the space mappings used by the image
++	 * a.k.a. discard/zerorange. However we do not support this if
++	 * encryption is enabled, because it may give an attacker useful
++	 * information.
+ 	 */
+ 	struct file *file = lo->lo_backing_file;
+-	int mode = FALLOC_FL_PUNCH_HOLE | FALLOC_FL_KEEP_SIZE;
+ 	int ret;
+ 
++	mode |= FALLOC_FL_KEEP_SIZE;
++
+ 	if ((!file->f_op->fallocate) || lo->lo_encrypt_key_size) {
+ 		ret = -EOPNOTSUPP;
+ 		goto out;
+@@ -565,9 +578,17 @@ static int do_req_filebacked(struct loop_device *lo, struct request *rq)
+ 	switch (req_op(rq)) {
+ 	case REQ_OP_FLUSH:
+ 		return lo_req_flush(lo, rq);
+-	case REQ_OP_DISCARD:
+ 	case REQ_OP_WRITE_ZEROES:
+-		return lo_discard(lo, rq, pos);
++		/*
++		 * If the caller doesn't want deallocation, call zeroout to
++		 * write zeroes the range.  Otherwise, punch them out.
++		 */
++		return lo_fallocate(lo, rq, pos,
++			(rq->cmd_flags & REQ_NOUNMAP) ?
++				FALLOC_FL_ZERO_RANGE :
++				FALLOC_FL_PUNCH_HOLE);
++	case REQ_OP_DISCARD:
++		return lo_fallocate(lo, rq, pos, FALLOC_FL_PUNCH_HOLE);
+ 	case REQ_OP_WRITE:
+ 		if (lo->transfer)
+ 			return lo_write_transfer(lo, rq, pos);
+@@ -617,6 +638,36 @@ static void loop_reread_partitions(struct loop_device *lo,
+ 			__func__, lo->lo_number, lo->lo_file_name, rc);
+ }
+ 
++static inline int is_loop_device(struct file *file)
++{
++	struct inode *i = file->f_mapping->host;
++
++	return i && S_ISBLK(i->i_mode) && MAJOR(i->i_rdev) == LOOP_MAJOR;
++}
++
++static int loop_validate_file(struct file *file, struct block_device *bdev)
++{
++	struct inode	*inode = file->f_mapping->host;
++	struct file	*f = file;
++
++	/* Avoid recursion */
++	while (is_loop_device(f)) {
++		struct loop_device *l;
++
++		if (f->f_mapping->host->i_bdev == bdev)
++			return -EBADF;
++
++		l = f->f_mapping->host->i_bdev->bd_disk->private_data;
++		if (l->lo_state == Lo_unbound) {
++			return -EINVAL;
++		}
++		f = l->lo_backing_file;
++	}
++	if (!S_ISREG(inode->i_mode) && !S_ISBLK(inode->i_mode))
++		return -EINVAL;
++	return 0;
++}
++
+ /*
+  * loop_change_fd switched the backing store of a loopback device to
+  * a new file. This is useful for operating system installers to free up
+@@ -646,14 +697,15 @@ static int loop_change_fd(struct loop_device *lo, struct block_device *bdev,
+ 	if (!file)
+ 		goto out;
+ 
++	error = loop_validate_file(file, bdev);
++	if (error)
++		goto out_putf;
++
+ 	inode = file->f_mapping->host;
+ 	old_file = lo->lo_backing_file;
+ 
+ 	error = -EINVAL;
+ 
+-	if (!S_ISREG(inode->i_mode) && !S_ISBLK(inode->i_mode))
+-		goto out_putf;
+-
+ 	/* size of the new backing store needs to be the same */
+ 	if (get_loop_size(lo, file) != get_loop_size(lo, old_file))
+ 		goto out_putf;
+@@ -679,13 +731,6 @@ static int loop_change_fd(struct loop_device *lo, struct block_device *bdev,
+ 	return error;
+ }
+ 
+-static inline int is_loop_device(struct file *file)
+-{
+-	struct inode *i = file->f_mapping->host;
+-
+-	return i && S_ISBLK(i->i_mode) && MAJOR(i->i_rdev) == LOOP_MAJOR;
+-}
+-
+ /* loop sysfs attributes */
+ 
+ static ssize_t loop_attr_show(struct device *dev, char *page,
+@@ -782,16 +827,17 @@ static struct attribute_group loop_attribute_group = {
+ 	.attrs= loop_attrs,
+ };
+ 
+-static int loop_sysfs_init(struct loop_device *lo)
++static void loop_sysfs_init(struct loop_device *lo)
+ {
+-	return sysfs_create_group(&disk_to_dev(lo->lo_disk)->kobj,
+-				  &loop_attribute_group);
++	lo->sysfs_inited = !sysfs_create_group(&disk_to_dev(lo->lo_disk)->kobj,
++						&loop_attribute_group);
+ }
+ 
+ static void loop_sysfs_exit(struct loop_device *lo)
+ {
+-	sysfs_remove_group(&disk_to_dev(lo->lo_disk)->kobj,
+-			   &loop_attribute_group);
++	if (lo->sysfs_inited)
++		sysfs_remove_group(&disk_to_dev(lo->lo_disk)->kobj,
++				   &loop_attribute_group);
+ }
+ 
+ static void loop_config_discard(struct loop_device *lo)
+@@ -832,7 +878,7 @@ static void loop_unprepare_queue(struct loop_device *lo)
+ 
+ static int loop_kthread_worker_fn(void *worker_ptr)
+ {
+-	current->flags |= PF_LESS_THROTTLE;
++	current->flags |= PF_LESS_THROTTLE | PF_MEMALLOC_NOIO;
+ 	return kthread_worker_fn(worker_ptr);
+ }
+ 
+@@ -850,7 +896,7 @@ static int loop_prepare_queue(struct loop_device *lo)
+ static int loop_set_fd(struct loop_device *lo, fmode_t mode,
+ 		       struct block_device *bdev, unsigned int arg)
+ {
+-	struct file	*file, *f;
++	struct file	*file;
+ 	struct inode	*inode;
+ 	struct address_space *mapping;
+ 	int		lo_flags = 0;
+@@ -869,29 +915,13 @@ static int loop_set_fd(struct loop_device *lo, fmode_t mode,
+ 	if (lo->lo_state != Lo_unbound)
+ 		goto out_putf;
+ 
+-	/* Avoid recursion */
+-	f = file;
+-	while (is_loop_device(f)) {
+-		struct loop_device *l;
+-
+-		if (f->f_mapping->host->i_bdev == bdev)
+-			goto out_putf;
+-
+-		l = f->f_mapping->host->i_bdev->bd_disk->private_data;
+-		if (l->lo_state == Lo_unbound) {
+-			error = -EINVAL;
+-			goto out_putf;
+-		}
+-		f = l->lo_backing_file;
+-	}
++	error = loop_validate_file(file, bdev);
++	if (error)
++		goto out_putf;
+ 
+ 	mapping = file->f_mapping;
+ 	inode = mapping->host;
+ 
+-	error = -EINVAL;
+-	if (!S_ISREG(inode->i_mode) && !S_ISBLK(inode->i_mode))
+-		goto out_putf;
+-
+ 	if (!(file->f_mode & FMODE_WRITE) || !(mode & FMODE_WRITE) ||
+ 	    !file->f_op->write_iter)
+ 		lo_flags |= LO_FLAGS_READ_ONLY;
+@@ -909,6 +939,7 @@ static int loop_set_fd(struct loop_device *lo, fmode_t mode,
+ 	set_device_ro(bdev, (lo_flags & LO_FLAGS_READ_ONLY) != 0);
+ 
+ 	lo->use_dio = false;
++	lo->may_dio = false;
+ 	lo->lo_device = bdev;
+ 	lo->lo_flags = lo_flags;
+ 	lo->lo_backing_file = file;
+@@ -1088,6 +1119,12 @@ loop_set_status(struct loop_device *lo, const struct loop_info64 *info)
+ 	if ((unsigned int) info->lo_encrypt_key_size > LO_KEY_SIZE)
+ 		return -EINVAL;
+ 
++	if (lo->lo_offset != info->lo_offset ||
++	    lo->lo_sizelimit != info->lo_sizelimit) {
++		sync_blockdev(lo->lo_device);
++		invalidate_bdev(lo->lo_device);
++	}
++
+ 	/* I/O need to be drained during transfer transition */
+ 	blk_mq_freeze_queue(lo->lo_queue);
+ 
+@@ -1098,11 +1135,15 @@ loop_set_status(struct loop_device *lo, const struct loop_info64 *info)
+ 	if (info->lo_encrypt_type) {
+ 		unsigned int type = info->lo_encrypt_type;
+ 
+-		if (type >= MAX_LO_CRYPT)
+-			return -EINVAL;
++		if (type >= MAX_LO_CRYPT) {
++			err = -EINVAL;
++			goto exit;
++		}
+ 		xfer = xfer_funcs[type];
+-		if (xfer == NULL)
+-			return -EINVAL;
++		if (xfer == NULL) {
++			err = -EINVAL;
++			goto exit;
++		}
+ 	} else
+ 		xfer = NULL;
+ 
+@@ -1112,6 +1153,14 @@ loop_set_status(struct loop_device *lo, const struct loop_info64 *info)
+ 
+ 	if (lo->lo_offset != info->lo_offset ||
+ 	    lo->lo_sizelimit != info->lo_sizelimit) {
++		/* kill_bdev should have truncated all the pages */
++		if (lo->lo_device->bd_inode->i_mapping->nrpages) {
++			err = -EAGAIN;
++			pr_warn("%s: loop%d (%s) has still dirty pages (nrpages=%lu)\n",
++				__func__, lo->lo_number, lo->lo_file_name,
++				lo->lo_device->bd_inode->i_mapping->nrpages);
++			goto exit;
++		}
+ 		if (figure_loop_size(lo, info->lo_offset, info->lo_sizelimit)) {
+ 			err = -EFBIG;
+ 			goto exit;
+@@ -1162,23 +1211,24 @@ loop_set_status(struct loop_device *lo, const struct loop_info64 *info)
+ static int
+ loop_get_status(struct loop_device *lo, struct loop_info64 *info)
+ {
+-	struct file *file = lo->lo_backing_file;
++	struct path path;
+ 	struct kstat stat;
+-	int error;
++	int ret;
+ 
+-	if (lo->lo_state != Lo_bound)
++	if (lo->lo_state != Lo_bound) {
++		mutex_unlock(&lo->lo_ctl_mutex);
+ 		return -ENXIO;
+-	error = vfs_getattr(&file->f_path, &stat,
+-			    STATX_INO, AT_STATX_SYNC_AS_STAT);
+-	if (error)
+-		return error;
++	}
++
+ 	memset(info, 0, sizeof(*info));
+ 	info->lo_number = lo->lo_number;
+-	info->lo_device = huge_encode_dev(stat.dev);
+-	info->lo_inode = stat.ino;
+-	info->lo_rdevice = huge_encode_dev(lo->lo_device ? stat.rdev : stat.dev);
+ 	info->lo_offset = lo->lo_offset;
+ 	info->lo_sizelimit = lo->lo_sizelimit;
++
++	/* loff_t vars have been assigned __u64 */
++	if (lo->lo_offset < 0 || lo->lo_sizelimit < 0)
++		return -EOVERFLOW;
++
+ 	info->lo_flags = lo->lo_flags;
+ 	memcpy(info->lo_file_name, lo->lo_file_name, LO_NAME_SIZE);
+ 	memcpy(info->lo_crypt_name, lo->lo_crypt_name, LO_NAME_SIZE);
+@@ -1189,7 +1239,19 @@ loop_get_status(struct loop_device *lo, struct loop_info64 *info)
+ 		memcpy(info->lo_encrypt_key, lo->lo_encrypt_key,
+ 		       lo->lo_encrypt_key_size);
+ 	}
+-	return 0;
++
++	/* Drop lo_ctl_mutex while we call into the filesystem. */
++	path = lo->lo_backing_file->f_path;
++	path_get(&path);
++	mutex_unlock(&lo->lo_ctl_mutex);
++	ret = vfs_getattr(&path, &stat, STATX_INO, AT_STATX_SYNC_AS_STAT);
++	if (!ret) {
++		info->lo_device = huge_encode_dev(stat.dev);
++		info->lo_inode = stat.ino;
++		info->lo_rdevice = huge_encode_dev(stat.rdev);
++	}
++	path_put(&path);
++	return ret;
+ }
+ 
+ static void
+@@ -1270,12 +1332,13 @@ static int
+ loop_get_status_old(struct loop_device *lo, struct loop_info __user *arg) {
+ 	struct loop_info info;
+ 	struct loop_info64 info64;
+-	int err = 0;
++	int err;
+ 
+-	if (!arg)
+-		err = -EINVAL;
+-	if (!err)
+-		err = loop_get_status(lo, &info64);
++	if (!arg) {
++		mutex_unlock(&lo->lo_ctl_mutex);
++		return -EINVAL;
++	}
++	err = loop_get_status(lo, &info64);
+ 	if (!err)
+ 		err = loop_info64_to_old(&info64, &info);
+ 	if (!err && copy_to_user(arg, &info, sizeof(info)))
+@@ -1287,12 +1350,13 @@ loop_get_status_old(struct loop_device *lo, struct loop_info __user *arg) {
+ static int
+ loop_get_status64(struct loop_device *lo, struct loop_info64 __user *arg) {
+ 	struct loop_info64 info64;
+-	int err = 0;
++	int err;
+ 
+-	if (!arg)
+-		err = -EINVAL;
+-	if (!err)
+-		err = loop_get_status(lo, &info64);
++	if (!arg) {
++		mutex_unlock(&lo->lo_ctl_mutex);
++		return -EINVAL;
++	}
++	err = loop_get_status(lo, &info64);
+ 	if (!err && copy_to_user(arg, &info64, sizeof(info64)))
+ 		err = -EFAULT;
+ 
+@@ -1323,22 +1387,39 @@ static int loop_set_dio(struct loop_device *lo, unsigned long arg)
+ 
+ static int loop_set_block_size(struct loop_device *lo, unsigned long arg)
+ {
++	int err = 0;
++
+ 	if (lo->lo_state != Lo_bound)
+ 		return -ENXIO;
+ 
+ 	if (arg < 512 || arg > PAGE_SIZE || !is_power_of_2(arg))
+ 		return -EINVAL;
+ 
++	if (lo->lo_queue->limits.logical_block_size != arg) {
++		sync_blockdev(lo->lo_device);
++		invalidate_bdev(lo->lo_device);
++	}
++
+ 	blk_mq_freeze_queue(lo->lo_queue);
+ 
++	/* invalidate_bdev should have truncated all the pages */
++	if (lo->lo_queue->limits.logical_block_size != arg &&
++			lo->lo_device->bd_inode->i_mapping->nrpages) {
++		err = -EAGAIN;
++		pr_warn("%s: loop%d (%s) has still dirty pages (nrpages=%lu)\n",
++			__func__, lo->lo_number, lo->lo_file_name,
++			lo->lo_device->bd_inode->i_mapping->nrpages);
++		goto out_unfreeze;
++	}
++
+ 	blk_queue_logical_block_size(lo->lo_queue, arg);
+ 	blk_queue_physical_block_size(lo->lo_queue, arg);
+ 	blk_queue_io_min(lo->lo_queue, arg);
+ 	loop_update_dio(lo);
+-
++out_unfreeze:
+ 	blk_mq_unfreeze_queue(lo->lo_queue);
+ 
+-	return 0;
++	return err;
+ }
+ 
+ static int lo_ioctl(struct block_device *bdev, fmode_t mode,
+@@ -1369,7 +1450,8 @@ static int lo_ioctl(struct block_device *bdev, fmode_t mode,
+ 		break;
+ 	case LOOP_GET_STATUS:
+ 		err = loop_get_status_old(lo, (struct loop_info __user *) arg);
+-		break;
++		/* loop_get_status() unlocks lo_ctl_mutex */
++		goto out_unlocked;
+ 	case LOOP_SET_STATUS64:
+ 		err = -EPERM;
+ 		if ((mode & FMODE_WRITE) || capable(CAP_SYS_ADMIN))
+@@ -1378,7 +1460,8 @@ static int lo_ioctl(struct block_device *bdev, fmode_t mode,
+ 		break;
+ 	case LOOP_GET_STATUS64:
+ 		err = loop_get_status64(lo, (struct loop_info64 __user *) arg);
+-		break;
++		/* loop_get_status() unlocks lo_ctl_mutex */
++		goto out_unlocked;
+ 	case LOOP_SET_CAPACITY:
+ 		err = -EPERM;
+ 		if ((mode & FMODE_WRITE) || capable(CAP_SYS_ADMIN))
+@@ -1511,12 +1594,13 @@ loop_get_status_compat(struct loop_device *lo,
+ 		       struct compat_loop_info __user *arg)
+ {
+ 	struct loop_info64 info64;
+-	int err = 0;
++	int err;
+ 
+-	if (!arg)
+-		err = -EINVAL;
+-	if (!err)
+-		err = loop_get_status(lo, &info64);
++	if (!arg) {
++		mutex_unlock(&lo->lo_ctl_mutex);
++		return -EINVAL;
++	}
++	err = loop_get_status(lo, &info64);
+ 	if (!err)
+ 		err = loop_info64_to_compat(&info64, arg);
+ 	return err;
+@@ -1539,7 +1623,7 @@ static int lo_compat_ioctl(struct block_device *bdev, fmode_t mode,
+ 		mutex_lock(&lo->lo_ctl_mutex);
+ 		err = loop_get_status_compat(
+ 			lo, (struct compat_loop_info __user *) arg);
+-		mutex_unlock(&lo->lo_ctl_mutex);
++		/* loop_get_status() unlocks lo_ctl_mutex */
+ 		break;
+ 	case LOOP_SET_CAPACITY:
+ 	case LOOP_CLR_FD:
+@@ -1548,6 +1632,7 @@ static int lo_compat_ioctl(struct block_device *bdev, fmode_t mode,
+ 		arg = (unsigned long) compat_ptr(arg);
+ 	case LOOP_SET_FD:
+ 	case LOOP_CHANGE_FD:
++	case LOOP_SET_DIRECT_IO:
+ 		err = lo_ioctl(bdev, mode, cmd, arg);
+ 		break;
+ 	default:
+@@ -1576,9 +1661,8 @@ static int lo_open(struct block_device *bdev, fmode_t mode)
+ 	return err;
+ }
+ 
+-static void lo_release(struct gendisk *disk, fmode_t mode)
++static void __lo_release(struct loop_device *lo)
+ {
+-	struct loop_device *lo = disk->private_data;
+ 	int err;
+ 
+ 	if (atomic_dec_return(&lo->lo_refcnt))
+@@ -1605,6 +1689,13 @@ static void lo_release(struct gendisk *disk, fmode_t mode)
+ 	mutex_unlock(&lo->lo_ctl_mutex);
+ }
+ 
++static void lo_release(struct gendisk *disk, fmode_t mode)
++{
++	mutex_lock(&loop_index_mutex);
++	__lo_release(disk->private_data);
++	mutex_unlock(&loop_index_mutex);
++}
++
+ static const struct block_device_operations lo_fops = {
+ 	.owner =	THIS_MODULE,
+ 	.open =		lo_open,
+@@ -1681,6 +1772,11 @@ static blk_status_t loop_queue_rq(struct blk_mq_hw_ctx *hctx,
+ 	case REQ_OP_WRITE_ZEROES:
+ 		cmd->use_aio = false;
+ 		break;
++	case REQ_OP_READ:
++		cmd->use_aio = lo->use_dio ||
++			(lo->may_dio && READ_ONCE(direct_when_short) &&
++			 (direct_when_short > 1 || memory_is_short()));
++		break;
+ 	default:
+ 		cmd->use_aio = lo->use_dio;
+ 		break;
+@@ -1767,7 +1863,8 @@ static int loop_add(struct loop_device **l, int i)
+ 	lo->tag_set.queue_depth = 128;
+ 	lo->tag_set.numa_node = NUMA_NO_NODE;
+ 	lo->tag_set.cmd_size = sizeof(struct loop_cmd);
+-	lo->tag_set.flags = BLK_MQ_F_SHOULD_MERGE | BLK_MQ_F_SG_MERGE;
++	lo->tag_set.flags = BLK_MQ_F_SHOULD_MERGE | BLK_MQ_F_SG_MERGE |
++		BLK_MQ_F_NO_SCHED;
+ 	lo->tag_set.driver_data = lo;
+ 
+ 	err = blk_mq_alloc_tag_set(&lo->tag_set);
+diff --git a/drivers/block/loop.h b/drivers/block/loop.h
+index 1f3956702..e291f3504 100644
+--- a/drivers/block/loop.h
++++ b/drivers/block/loop.h
+@@ -58,6 +58,8 @@ struct loop_device {
+ 	struct kthread_worker	worker;
+ 	struct task_struct	*worker_task;
+ 	bool			use_dio;
++	bool			may_dio;	/* read only, and direct reads work */
++	bool			sysfs_inited;
+ 
+ 	struct request_queue	*lo_queue;
+ 	struct blk_mq_tag_set	tag_set;
+diff --git a/drivers/dma/sun6i-dma.c b/drivers/dma/sun6i-dma.c
+index bcd496edc..063a6c57f 100644
+--- a/drivers/dma/sun6i-dma.c
++++ b/drivers/dma/sun6i-dma.c
+@@ -833,15 +833,15 @@ static int sun6i_dma_terminate_all(struct dma_chan *chan)
+ 
+ 	spin_lock_irqsave(&vchan->vc.lock, flags);
+ 
+-	if (vchan->cyclic) {
+-		vchan->cyclic = false;
+-		if (pchan && pchan->desc) {
+-			struct virt_dma_desc *vd = &pchan->desc->vd;
+-			struct virt_dma_chan *vc = &vchan->vc;
+-
+-			list_add_tail(&vd->node, &vc->desc_completed);
+-		}
+-	}
++	if (pchan && pchan->desc && pchan->desc != pchan->done)
++		list_add_tail(&pchan->desc->vd.node, &vchan->vc.desc_completed);
++	/*
++	 * The interrupt may have reported a period that the tasklet hasn't
++	 * handled yet. The descriptor is freed below, so forget the report: the
++	 * tasklet would use freed memory and call back a closed sound device.
++	 */
++	vchan->vc.cyclic = NULL;
++	vchan->cyclic = false;
+ 
+ 	vchan_get_all_descriptors(&vchan->vc, &head);
+ 
+diff --git a/drivers/pinctrl/sunxi/Kconfig b/drivers/pinctrl/sunxi/Kconfig
+index bfce99d86..20b4c5946 100644
+--- a/drivers/pinctrl/sunxi/Kconfig
++++ b/drivers/pinctrl/sunxi/Kconfig
+@@ -6,8 +6,15 @@ config PINCTRL_SUNXI
+ 	select GENERIC_PINCONF
+ 	select GPIOLIB
+ 
++config PINCTRL_SUN8I_OTHERS
++	bool "Pin tables of the sun8i chips other than the V3s"
++	depends on MACH_SUN8I
++	default y
++	help
++	  Say N for a kernel that only runs on the V3s, it saves about 70 KB.
++
+ config PINCTRL_SUN4I_A10
+-	def_bool MACH_SUN4I || MACH_SUN7I || MACH_SUN8I
++	def_bool MACH_SUN4I || MACH_SUN7I || PINCTRL_SUN8I_OTHERS
+ 	select PINCTRL_SUNXI
+ 
+ config PINCTRL_SUN5I
+@@ -24,32 +31,32 @@ config PINCTRL_SUN6I_A31_R
+ 	select PINCTRL_SUNXI
+ 
+ config PINCTRL_SUN8I_A23
+-	def_bool MACH_SUN8I
++	def_bool PINCTRL_SUN8I_OTHERS
+ 	select PINCTRL_SUNXI
+ 
+ config PINCTRL_SUN8I_A33
+-	def_bool MACH_SUN8I
++	def_bool PINCTRL_SUN8I_OTHERS
+ 	select PINCTRL_SUNXI
+ 
+ config PINCTRL_SUN8I_A83T
+-	def_bool MACH_SUN8I
++	def_bool PINCTRL_SUN8I_OTHERS
+ 	select PINCTRL_SUNXI
+ 
+ config PINCTRL_SUN8I_A83T_R
+-	def_bool MACH_SUN8I
++	def_bool PINCTRL_SUN8I_OTHERS
+ 	select PINCTRL_SUNXI
+ 
+ config PINCTRL_SUN8I_A23_R
+-	def_bool MACH_SUN8I
++	def_bool PINCTRL_SUN8I_OTHERS
+ 	depends on RESET_CONTROLLER
+ 	select PINCTRL_SUNXI
+ 
+ config PINCTRL_SUN8I_H3
+-	def_bool MACH_SUN8I
++	def_bool PINCTRL_SUN8I_OTHERS
+ 	select PINCTRL_SUNXI
+ 
+ config PINCTRL_SUN8I_H3_R
+-	def_bool MACH_SUN8I || (ARM64 && ARCH_SUNXI)
++	def_bool PINCTRL_SUN8I_OTHERS || (ARM64 && ARCH_SUNXI)
+ 	select PINCTRL_SUNXI
+ 
+ config PINCTRL_SUN8I_V3S
+diff --git a/drivers/staging/fbtft/Makefile b/drivers/staging/fbtft/Makefile
+index fe5958234..10e22ae8e 100644
+--- a/drivers/staging/fbtft/Makefile
++++ b/drivers/staging/fbtft/Makefile
+@@ -2,6 +2,7 @@
+ # Core module
+ obj-$(CONFIG_FB_TFT)             += fbtft.o
+ fbtft-y                          += fbtft-core.o fbtft-sysfs.o fbtft-bus.o fbtft-io.o fb_text.o fbtft-utils.o fbtft-utils_neon.o
++fbtft-$(CONFIG_KERNEL_MODE_NEON)	+= fbtft-turn-neon.o
+ 
+ CFLAGS_fbtft-utils_neon.o 		 := -ffreestanding -mfpu=neon -mfloat-abi=softfp
+ 
+diff --git a/drivers/staging/fbtft/fbtft-core.c b/drivers/staging/fbtft/fbtft-core.c
+index 8685a4f11..f6dc99c77 100755
+--- a/drivers/staging/fbtft/fbtft-core.c
++++ b/drivers/staging/fbtft/fbtft-core.c
+@@ -1472,6 +1472,35 @@ static void fbtft_merge_fbtftops(struct fbtft_ops *dst, struct fbtft_ops *src)
+ 		dst->set_gamma = src->set_gamma;
+ }
+ 
++struct fbtft_picture {
++	void *mem;
++	size_t size;
++};
++
++static void fbtft_picture_free(void *data)
++{
++	struct fbtft_picture *p = data;
++
++	free_pages_exact(p->mem, p->size);
++}
++
++/*
++ * Memory for one picture. It starts on a page, which the NEON turn needs, and
++ * takes 29 pages; devm_kzalloc() started 16 bytes into a block of 32 pages.
++ */
++static void *fbtft_picture_alloc(struct device *dev, size_t size)
++{
++	struct fbtft_picture *p = devm_kzalloc(dev, sizeof(*p), GFP_KERNEL);
++
++	if (!p)
++		return NULL;
++	p->size = size;
++	p->mem = alloc_pages_exact(size, GFP_KERNEL | __GFP_ZERO);
++	if (!p->mem || devm_add_action_or_reset(dev, fbtft_picture_free, p))
++		return NULL;
++	return p->mem;
++}
++
+ /**
+  * fbtft_framebuffer_alloc - creates a new frame buffer info structure
+  *
+@@ -1587,7 +1616,7 @@ struct fb_info *fbtft_framebuffer_alloc(struct fbtft_display *display,
+ 
+ 	for (i = 0; i < FBTFT_VMEM_BUFS; ++i)
+ 	{
+-		vmem_back_buffers[i] = devm_kzalloc(dev, vmem_size, GFP_KERNEL);
++		vmem_back_buffers[i] = fbtft_picture_alloc(dev, vmem_size);
+ 		//vmem_back_buffers[i] = kzalloc(vmem_size, GFP_DMA | GFP_KERNEL);
+ 		//vmem_back_buffers[i] = vzalloc(vmem_size);
+ 		if (!vmem_back_buffers[i])
+@@ -1604,7 +1633,7 @@ struct fb_info *fbtft_framebuffer_alloc(struct fbtft_display *display,
+ 	}
+ #endif //FBTFT_USE_BACK_BUFFERS_COPIES
+ 
+-	vmem_postprocess_hid = devm_kzalloc(dev, vmem_size, GFP_KERNEL);
++	vmem_postprocess_hid = fbtft_picture_alloc(dev, vmem_size);
+ 	//vmem_postprocess_hid = kzalloc(vmem_size, GFP_DMA | GFP_KERNEL);
+ 	//vmem_postprocess_hid = vzalloc(vmem_size);
+ 	if (!vmem_postprocess_hid)
+diff --git a/drivers/staging/fbtft/fbtft-turn-neon.S b/drivers/staging/fbtft/fbtft-turn-neon.S
+new file mode 100644
+index 000000000..4c43758e0
+--- /dev/null
++++ b/drivers/staging/fbtft/fbtft-turn-neon.S
+@@ -0,0 +1,177 @@
++/* SPDX-License-Identifier: GPL-2.0 */
++/*
++ * Quarter turn (270 degrees clockwise) of a 240x240 picture with 16 bits per
++ * pixel, for the panel of the FunKey S and the RG Nano, which is mounted on
++ * its side:
++ *
++ *	dst[(239 - x) * 240 + y] = src[y * 240 + x]
++ *
++ * void fbtft_turn_240_neon(const u16 *src, u16 *dst);
++ *
++ * Both buffers must start on a 64 byte boundary. Uses all NEON registers:
++ * only call it between kernel_neon_begin() and kernel_neon_end().
++ *
++ * What makes it fast on a Cortex-A7 is the order in which memory is touched:
++ *  - Four columns give four finished rows. Whole 64 byte cache lines are
++ *    written one after the other, so the processor never has to read a line
++ *    of dst first, and the picture does not end up in the caches.
++ *    A row is 480 bytes, seven and a half lines, so every second row starts in
++ *    the middle of a line. That is why the pixels wait in registers for 16
++ *    more rows: bank A (d0-d15) and bank B (d16-d31) take turns.
++ *  - The lines of src needed next are fetched a few at a time while the
++ *    present ones are turned.
++ */
++#include <linux/linkage.h>
++
++	.text
++	.fpu	neon
++	.arm
++
++#define STRIDE	480
++
++	/* 16 rows of 4 pixels into bank A, turned: columns 0..3 end up in
++	   d0-d3, d4-d7, d8-d11, d12-d15 */
++	.macro	load_a
++	vld1.16	{d0},  [r3:64], r12
++	vld1.16	{d4},  [r3:64], r12
++	vld1.16	{d8},  [r3:64], r12
++	vld1.16	{d12}, [r3:64], r12
++	vld1.16	{d1},  [r3:64], r12
++	vld1.16	{d5},  [r3:64], r12
++	vld1.16	{d9},  [r3:64], r12
++	vld1.16	{d13}, [r3:64], r12
++	vld1.16	{d2},  [r3:64], r12
++	vld1.16	{d6},  [r3:64], r12
++	vld1.16	{d10}, [r3:64], r12
++	vld1.16	{d14}, [r3:64], r12
++	vld1.16	{d3},  [r3:64], r12
++	vld1.16	{d7},  [r3:64], r12
++	vld1.16	{d11}, [r3:64], r12
++	vld1.16	{d15}, [r3:64], r12
++	vtrn.16	q0, q2
++	vtrn.16	q4, q6
++	vtrn.16	q1, q3
++	vtrn.16	q5, q7
++	vtrn.32	q0, q4
++	vtrn.32	q2, q6
++	vtrn.32	q1, q5
++	vtrn.32	q3, q7
++	.endm
++
++	/* the same into bank B: d16-d19, d20-d23, d24-d27, d28-d31 */
++	.macro	load_b
++	vld1.16	{d16}, [r3:64], r12
++	vld1.16	{d20}, [r3:64], r12
++	vld1.16	{d24}, [r3:64], r12
++	vld1.16	{d28}, [r3:64], r12
++	vld1.16	{d17}, [r3:64], r12
++	vld1.16	{d21}, [r3:64], r12
++	vld1.16	{d25}, [r3:64], r12
++	vld1.16	{d29}, [r3:64], r12
++	vld1.16	{d18}, [r3:64], r12
++	vld1.16	{d22}, [r3:64], r12
++	vld1.16	{d26}, [r3:64], r12
++	vld1.16	{d30}, [r3:64], r12
++	vld1.16	{d19}, [r3:64], r12
++	vld1.16	{d23}, [r3:64], r12
++	vld1.16	{d27}, [r3:64], r12
++	vld1.16	{d31}, [r3:64], r12
++	vtrn.16	q8, q10
++	vtrn.16	q12, q14
++	vtrn.16	q9, q11
++	vtrn.16	q13, q15
++	vtrn.32	q8, q12
++	vtrn.32	q10, q14
++	vtrn.32	q9, q13
++	vtrn.32	q11, q15
++	.endm
++
++	/* two lines of src for later, out of the 16 rows at r8 */
++	.macro	fetch
++	pld	[r8]
++	pld	[r8, #8 * STRIDE]
++	add	r8, r8, r9
++	.endm
++
++	.align	5
++ENTRY(fbtft_turn_240_neon)
++	push	{r4 - r11, lr}
++	mov	r11, sp
++	sub	sp, sp, #64
++	bic	sp, sp, #63
++
++	mov	r12, #STRIDE
++	mov	r9, #16 * STRIDE
++	add	r0, r0, #472			@ the last four columns
++	mov	r2, #0				@ pass 0..59
++
++	/* the lines of the first pass */
++	mov	r8, r0
++	mov	lr, #60
++0:	pld	[r8]
++	pld	[r8, #STRIDE]
++	pld	[r8, #2 * STRIDE]
++	pld	[r8, #3 * STRIDE]
++	add	r8, r8, #4 * STRIDE
++	subs	lr, lr, #1
++	bne	0b
++
++1:	mov	r3, r0
++	mov	r4, r1
++	add	r5, r1, #STRIDE + 32
++	add	r6, r1, #2 * STRIDE
++	add	r7, r1, #3 * STRIDE
++	add	r7, r7, #32
++
++	/* Lines to fetch: every eight passes each row moves on by one line,
++	   the even rows at pass 4, 12, 20..., the odd ones at 8, 16, 24...
++	   A quarter of the rows in every pass. */
++	and	r10, r2, #3
++	rsb	lr, r10, #4			@ passes until they are needed
++	sub	r8, r0, lr, lsl #3
++	mov	lr, #2 * STRIDE
++	mla	r8, r10, lr, r8
++	tst	r2, #4
++	addne	r8, r8, #STRIDE
++	cmp	r2, #56
++	movhs	r8, sp				@ nothing left: harmless
++
++	load_b
++	mov	r10, sp
++	vst1.16	{d16 - d19}, [r10:256]!		@ start of row 3, for the end
++	vst1.16	{d24 - d27}, [r10:256]		@ start of row 1
++	fetch
++	mov	lr, #7
++	.align	4
++2:	load_a
++	fetch
++	vst1.16	{d28 - d31}, [r4:256]!
++	vst1.16	{d12 - d15}, [r4:256]!
++	vst1.16	{d20 - d23}, [r6:256]!
++	vst1.16	{d4 - d7}, [r6:256]!
++	load_b
++	fetch
++	vst1.16	{d8 - d11}, [r5:256]!
++	vst1.16	{d24 - d27}, [r5:256]!
++	subs	lr, lr, #1
++	vst1.16	{d0 - d3}, [r7:256]!
++	vst1.16	{d16 - d19}, [r7:256]!
++	bne	2b
++
++	mov	r10, sp
++	vld1.16	{d0 - d3}, [r10:256]!
++	vld1.16	{d8 - d11}, [r10:256]
++	vst1.16	{d28 - d31}, [r4:256]!		@ end of row 0
++	vst1.16	{d8 - d11}, [r4:256]		@ start of row 1
++	vst1.16	{d20 - d23}, [r6:256]!		@ end of row 2
++	vst1.16	{d0 - d3}, [r6:256]		@ start of row 3
++
++	add	r1, r1, #4 * STRIDE
++	sub	r0, r0, #8
++	add	r2, r2, #1
++	cmp	r2, #60
++	bne	1b
++
++	mov	sp, r11
++	pop	{r4 - r11, pc}
++ENDPROC(fbtft_turn_240_neon)
+diff --git a/drivers/staging/fbtft/fbtft-utils.c b/drivers/staging/fbtft/fbtft-utils.c
+index cbaa0f4be..ea3da8764 100644
+--- a/drivers/staging/fbtft/fbtft-utils.c
++++ b/drivers/staging/fbtft/fbtft-utils.c
+@@ -13,6 +13,9 @@
+  */
+ 
+ #include "fbtft-utils.h"
++#include <linux/module.h>
++#include <linux/hardirq.h>
++#include <asm/neon.h>
+ 
+ 
+ /* 
+@@ -116,6 +119,41 @@ u8* fbtft_rotate_90cw_soft(u8* vmem_src, u8* vmem_dst, int w, int h){
+     return vmem_dst;
+ }
+ 
++#ifdef CONFIG_KERNEL_MODE_NEON
++/*
++ * The panel of the FunKey S and the RG Nano is mounted on its side, so every
++ * picture is turned before it is sent. The NEON version (fbtft-turn-neon.S)
++ * does that in a bit more than half the time (0.39 instead of 0.70 ms on
++ * the console).
++ */
++asmlinkage void fbtft_turn_240_neon(const u16 *src, u16 *dst);
++
++static bool turn_neon = true;
++module_param(turn_neon, bool, 0644);
++MODULE_PARM_DESC(turn_neon, "Turn the picture with NEON (0: the old way)");
++
++static bool fbtft_turn_with_neon(const u8 *src, u8 *dst, int w, int h)
++{
++	if (!turn_neon || w != 240 || h != 240)
++		return false;
++	if (!IS_ALIGNED((unsigned long)src | (unsigned long)dst, 64))
++		return false;
++	/* the NEON registers belong to the program an interrupt has stopped */
++	if (in_interrupt() || !cpu_has_neon())
++		return false;
++
++	kernel_neon_begin();
++	fbtft_turn_240_neon((const u16 *)src, (u16 *)dst);
++	kernel_neon_end();
++	return true;
++}
++#else
++static inline bool fbtft_turn_with_neon(const u8 *src, u8 *dst, int w, int h)
++{
++	return false;
++}
++#endif
++
+ /*  
+     Soft matrix rotate 270° CW
+     (dimensions multiple of 4, 16bits pixels)
+@@ -128,6 +166,7 @@ u8* fbtft_rotate_270cw_soft(u8* vmem_src, u8* vmem_dst, int w, int h){
+     u16 *dst = (u16*) vmem_dst;
+ 
+     /* Main loop */
++    if (!fbtft_turn_with_neon(vmem_src, vmem_dst, w, h))
+     for (y=0; y<h; y++){
+         for (x=0; x<w; x++){
+             dst[ ( (w-1) - x )*h + y ] = src[ y*w + x ];
+diff --git a/fs/fat/cache.c b/fs/fat/cache.c
+index e9bed49df..78d501c1f 100644
+--- a/fs/fat/cache.c
++++ b/fs/fat/cache.c
+@@ -225,7 +225,8 @@ static inline void cache_init(struct fat_cache_id *cid, int fclus, int dclus)
+ int fat_get_cluster(struct inode *inode, int cluster, int *fclus, int *dclus)
+ {
+ 	struct super_block *sb = inode->i_sb;
+-	const int limit = sb->s_maxbytes >> MSDOS_SB(sb)->cluster_bits;
++	struct msdos_sb_info *sbi = MSDOS_SB(sb);
++	const int limit = sb->s_maxbytes >> sbi->cluster_bits;
+ 	struct fat_entry fatent;
+ 	struct fat_cache_id cid;
+ 	int nr;
+@@ -234,6 +235,12 @@ int fat_get_cluster(struct inode *inode, int cluster, int *fclus, int *dclus)
+ 
+ 	*fclus = 0;
+ 	*dclus = MSDOS_I(inode)->i_start;
++	if (!fat_valid_entry(sbi, *dclus)) {
++		fat_fs_error_ratelimit(sb,
++			"%s: invalid start cluster (i_pos %lld, start %08x)",
++			__func__, MSDOS_I(inode)->i_pos, *dclus);
++		return -EIO;
++	}
+ 	if (cluster == 0)
+ 		return 0;
+ 
+@@ -250,9 +257,8 @@ int fat_get_cluster(struct inode *inode, int cluster, int *fclus, int *dclus)
+ 		/* prevent the infinite loop of cluster chain */
+ 		if (*fclus > limit) {
+ 			fat_fs_error_ratelimit(sb,
+-					"%s: detected the cluster chain loop"
+-					" (i_pos %lld)", __func__,
+-					MSDOS_I(inode)->i_pos);
++				"%s: detected the cluster chain loop (i_pos %lld)",
++				__func__, MSDOS_I(inode)->i_pos);
+ 			nr = -EIO;
+ 			goto out;
+ 		}
+@@ -262,9 +268,8 @@ int fat_get_cluster(struct inode *inode, int cluster, int *fclus, int *dclus)
+ 			goto out;
+ 		else if (nr == FAT_ENT_FREE) {
+ 			fat_fs_error_ratelimit(sb,
+-				       "%s: invalid cluster chain (i_pos %lld)",
+-				       __func__,
+-				       MSDOS_I(inode)->i_pos);
++				"%s: invalid cluster chain (i_pos %lld)",
++				__func__, MSDOS_I(inode)->i_pos);
+ 			nr = -EIO;
+ 			goto out;
+ 		} else if (nr == FAT_ENT_EOF) {
+diff --git a/fs/fat/dir.c b/fs/fat/dir.c
+index 81cecbe6d..6b350d083 100644
+--- a/fs/fat/dir.c
++++ b/fs/fat/dir.c
+@@ -1097,8 +1097,11 @@ static int fat_zeroed_cluster(struct inode *dir, sector_t blknr, int nr_used,
+ 			err = -ENOMEM;
+ 			goto error;
+ 		}
++		/* Avoid race with userspace read via bdev */
++		lock_buffer(bhs[n]);
+ 		memset(bhs[n]->b_data, 0, sb->s_blocksize);
+ 		set_buffer_uptodate(bhs[n]);
++		unlock_buffer(bhs[n]);
+ 		mark_buffer_dirty_inode(bhs[n], dir);
+ 
+ 		n++;
+@@ -1155,6 +1158,8 @@ int fat_alloc_new_dir(struct inode *dir, struct timespec *ts)
+ 	fat_time_unix2fat(sbi, ts, &time, &date, &time_cs);
+ 
+ 	de = (struct msdos_dir_entry *)bhs[0]->b_data;
++	/* Avoid race with userspace read via bdev */
++	lock_buffer(bhs[0]);
+ 	/* filling the new directory slots ("." and ".." entries) */
+ 	memcpy(de[0].name, MSDOS_DOT, MSDOS_NAME);
+ 	memcpy(de[1].name, MSDOS_DOTDOT, MSDOS_NAME);
+@@ -1177,6 +1182,7 @@ int fat_alloc_new_dir(struct inode *dir, struct timespec *ts)
+ 	de[0].size = de[1].size = 0;
+ 	memset(de + 2, 0, sb->s_blocksize - 2 * sizeof(*de));
+ 	set_buffer_uptodate(bhs[0]);
++	unlock_buffer(bhs[0]);
+ 	mark_buffer_dirty_inode(bhs[0], dir);
+ 
+ 	err = fat_zeroed_cluster(dir, blknr, 1, bhs, MAX_BUF_PER_PAGE);
+@@ -1234,11 +1240,14 @@ static int fat_add_new_entries(struct inode *dir, void *slots, int nr_slots,
+ 
+ 			/* fill the directory entry */
+ 			copy = min(size, sb->s_blocksize);
++			/* Avoid race with userspace read via bdev */
++			lock_buffer(bhs[n]);
+ 			memcpy(bhs[n]->b_data, slots, copy);
+-			slots += copy;
+-			size -= copy;
+ 			set_buffer_uptodate(bhs[n]);
++			unlock_buffer(bhs[n]);
+ 			mark_buffer_dirty_inode(bhs[n], dir);
++			slots += copy;
++			size -= copy;
+ 			if (!size)
+ 				break;
+ 			n++;
+@@ -1278,7 +1287,7 @@ int fat_add_entries(struct inode *dir, void *slots, int nr_slots,
+ 	struct super_block *sb = dir->i_sb;
+ 	struct msdos_sb_info *sbi = MSDOS_SB(sb);
+ 	struct buffer_head *bh, *prev, *bhs[3]; /* 32*slots (672bytes) */
+-	struct msdos_dir_entry *uninitialized_var(de);
++	struct msdos_dir_entry *de;
+ 	int err, free_slots, i, nr_bhs;
+ 	loff_t pos, i_pos;
+ 
+diff --git a/fs/fat/fat.h b/fs/fat/fat.h
+index 8fc1093da..a0a00f373 100644
+--- a/fs/fat/fat.h
++++ b/fs/fat/fat.h
+@@ -348,6 +348,11 @@ static inline void fatent_brelse(struct fat_entry *fatent)
+ 	fatent->fat_inode = NULL;
+ }
+ 
++static inline bool fat_valid_entry(struct msdos_sb_info *sbi, int entry)
++{
++	return FAT_START_ENT <= entry && entry < sbi->max_cluster;
++}
++
+ extern void fat_ent_access_init(struct super_block *sb);
+ extern int fat_ent_read(struct inode *inode, struct fat_entry *fatent,
+ 			int entry);
+diff --git a/fs/fat/fatent.c b/fs/fat/fatent.c
+index 48b233669..3ef3e773d 100644
+--- a/fs/fat/fatent.c
++++ b/fs/fat/fatent.c
+@@ -23,7 +23,7 @@ static void fat12_ent_blocknr(struct super_block *sb, int entry,
+ {
+ 	struct msdos_sb_info *sbi = MSDOS_SB(sb);
+ 	int bytes = entry + (entry >> 1);
+-	WARN_ON(entry < FAT_START_ENT || sbi->max_cluster <= entry);
++	WARN_ON(!fat_valid_entry(sbi, entry));
+ 	*offset = bytes & (sb->s_blocksize - 1);
+ 	*blocknr = sbi->fat_start + (bytes >> sb->s_blocksize_bits);
+ }
+@@ -33,7 +33,7 @@ static void fat_ent_blocknr(struct super_block *sb, int entry,
+ {
+ 	struct msdos_sb_info *sbi = MSDOS_SB(sb);
+ 	int bytes = (entry << sbi->fatent_shift);
+-	WARN_ON(entry < FAT_START_ENT || sbi->max_cluster <= entry);
++	WARN_ON(!fat_valid_entry(sbi, entry));
+ 	*offset = bytes & (sb->s_blocksize - 1);
+ 	*blocknr = sbi->fat_start + (bytes >> sb->s_blocksize_bits);
+ }
+@@ -92,7 +92,8 @@ static int fat12_ent_bread(struct super_block *sb, struct fat_entry *fatent,
+ err_brelse:
+ 	brelse(bhs[0]);
+ err:
+-	fat_msg(sb, KERN_ERR, "FAT read failed (blocknr %llu)", (llu)blocknr);
++	fat_msg_ratelimit(sb, KERN_ERR, "FAT read failed (blocknr %llu)",
++			  (llu)blocknr);
+ 	return -EIO;
+ }
+ 
+@@ -105,8 +106,8 @@ static int fat_ent_bread(struct super_block *sb, struct fat_entry *fatent,
+ 	fatent->fat_inode = MSDOS_SB(sb)->fat_inode;
+ 	fatent->bhs[0] = sb_bread(sb, blocknr);
+ 	if (!fatent->bhs[0]) {
+-		fat_msg(sb, KERN_ERR, "FAT read failed (blocknr %llu)",
+-		       (llu)blocknr);
++		fat_msg_ratelimit(sb, KERN_ERR, "FAT read failed (blocknr %llu)",
++				  (llu)blocknr);
+ 		return -EIO;
+ 	}
+ 	fatent->nr_bhs = 1;
+@@ -353,7 +354,7 @@ int fat_ent_read(struct inode *inode, struct fat_entry *fatent, int entry)
+ 	int err, offset;
+ 	sector_t blocknr;
+ 
+-	if (entry < FAT_START_ENT || sbi->max_cluster <= entry) {
++	if (!fat_valid_entry(sbi, entry)) {
+ 		fatent_brelse(fatent);
+ 		fat_fs_error(sb, "invalid access to FAT (entry 0x%08x)", entry);
+ 		return -EIO;
+@@ -389,8 +390,11 @@ static int fat_mirror_bhs(struct super_block *sb, struct buffer_head **bhs,
+ 				err = -ENOMEM;
+ 				goto error;
+ 			}
++			/* Avoid race with userspace read via bdev */
++			lock_buffer(c_bh);
+ 			memcpy(c_bh->b_data, bhs[n]->b_data, sb->s_blocksize);
+ 			set_buffer_uptodate(c_bh);
++			unlock_buffer(c_bh);
+ 			mark_buffer_dirty_inode(c_bh, sbi->fat_inode);
+ 			if (sb->s_flags & MS_SYNCHRONOUS)
+ 				err = sync_dirty_buffer(c_bh);
+@@ -681,6 +685,7 @@ int fat_count_free_clusters(struct super_block *sb)
+ 			if (ops->ent_get(&fatent) == FAT_ENT_FREE)
+ 				free++;
+ 		} while (fat_ent_next(sbi, &fatent));
++		cond_resched();
+ 	}
+ 	sbi->free_clusters = free;
+ 	sbi->free_clus_valid = 1;
+diff --git a/fs/fat/file.c b/fs/fat/file.c
+index 4724cc9ad..62581de09 100644
+--- a/fs/fat/file.c
++++ b/fs/fat/file.c
+@@ -160,12 +160,17 @@ static int fat_file_release(struct inode *inode, struct file *filp)
+ int fat_file_fsync(struct file *filp, loff_t start, loff_t end, int datasync)
+ {
+ 	struct inode *inode = filp->f_mapping->host;
+-	int res, err;
++	int err;
++
++	err = __generic_file_fsync(filp, start, end, datasync);
++	if (err)
++		return err;
+ 
+-	res = generic_file_fsync(filp, start, end, datasync);
+ 	err = sync_mapping_buffers(MSDOS_SB(inode->i_sb)->fat_inode->i_mapping);
++	if (err)
++		return err;
+ 
+-	return res ? res : err;
++	return blkdev_issue_flush(inode->i_sb->s_bdev, GFP_KERNEL, NULL);
+ }
+ 
+ 
+diff --git a/fs/fat/inode.c b/fs/fat/inode.c
+index c7a4dee20..c41393e30 100644
+--- a/fs/fat/inode.c
++++ b/fs/fat/inode.c
+@@ -696,13 +696,21 @@ static void fat_set_state(struct super_block *sb,
+ 	brelse(bh);
+ }
+ 
++static void fat_reset_iocharset(struct fat_mount_options *opts)
++{
++	if (opts->iocharset != fat_default_iocharset) {
++		/* Note: opts->iocharset can be NULL here */
++		kfree(opts->iocharset);
++		opts->iocharset = fat_default_iocharset;
++	}
++}
++
+ static void delayed_free(struct rcu_head *p)
+ {
+ 	struct msdos_sb_info *sbi = container_of(p, struct msdos_sb_info, rcu);
+ 	unload_nls(sbi->nls_disk);
+ 	unload_nls(sbi->nls_io);
+-	if (sbi->options.iocharset != fat_default_iocharset)
+-		kfree(sbi->options.iocharset);
++	fat_reset_iocharset(&sbi->options);
+ 	kfree(sbi);
+ }
+ 
+@@ -728,6 +736,13 @@ static struct inode *fat_alloc_inode(struct super_block *sb)
+ 		return NULL;
+ 
+ 	init_rwsem(&ei->truncate_lock);
++	/* Zeroing to allow iput() even if partial initialized inode. */
++	ei->mmu_private = 0;
++	ei->i_start = 0;
++	ei->i_logstart = 0;
++	ei->i_attrs = 0;
++	ei->i_pos = 0;
++
+ 	return &ei->vfs_inode;
+ }
+ 
+@@ -1117,7 +1132,7 @@ static int parse_options(struct super_block *sb, char *options, int is_vfat,
+ 	opts->fs_fmask = opts->fs_dmask = current_umask();
+ 	opts->allow_utime = -1;
+ 	opts->codepage = fat_default_codepage;
+-	opts->iocharset = fat_default_iocharset;
++	fat_reset_iocharset(opts);
+ 	if (is_vfat) {
+ 		opts->shortname = VFAT_SFN_DISPLAY_WINNT|VFAT_SFN_CREATE_WIN95;
+ 		opts->rodir = 0;
+@@ -1274,8 +1289,7 @@ static int parse_options(struct super_block *sb, char *options, int is_vfat,
+ 
+ 		/* vfat specific */
+ 		case Opt_charset:
+-			if (opts->iocharset != fat_default_iocharset)
+-				kfree(opts->iocharset);
++			fat_reset_iocharset(opts);
+ 			iocharset = match_strdup(&args[0]);
+ 			if (!iocharset)
+ 				return -ENOMEM;
+@@ -1359,16 +1373,6 @@ static int parse_options(struct super_block *sb, char *options, int is_vfat,
+ 	return 0;
+ }
+ 
+-static void fat_dummy_inode_init(struct inode *inode)
+-{
+-	/* Initialize this dummy inode to work as no-op. */
+-	MSDOS_I(inode)->mmu_private = 0;
+-	MSDOS_I(inode)->i_start = 0;
+-	MSDOS_I(inode)->i_logstart = 0;
+-	MSDOS_I(inode)->i_attrs = 0;
+-	MSDOS_I(inode)->i_pos = 0;
+-}
+-
+ static int fat_read_root(struct inode *inode)
+ {
+ 	struct msdos_sb_info *sbi = MSDOS_SB(inode->i_sb);
+@@ -1508,6 +1512,12 @@ static int fat_read_bpb(struct super_block *sb, struct fat_boot_sector *b,
+ 		goto out;
+ 	}
+ 
++	if (bpb->fat_fat_length == 0 && bpb->fat32_length == 0) {
++		if (!silent)
++			fat_msg(sb, KERN_ERR, "bogus number of FAT sectors");
++		goto out;
++	}
++
+ 	error = 0;
+ 
+ out:
+@@ -1813,13 +1823,11 @@ int fat_fill_super(struct super_block *sb, void *data, int silent, int isvfat,
+ 	fat_inode = new_inode(sb);
+ 	if (!fat_inode)
+ 		goto out_fail;
+-	fat_dummy_inode_init(fat_inode);
+ 	sbi->fat_inode = fat_inode;
+ 
+ 	fsinfo_inode = new_inode(sb);
+ 	if (!fsinfo_inode)
+ 		goto out_fail;
+-	fat_dummy_inode_init(fsinfo_inode);
+ 	fsinfo_inode->i_ino = MSDOS_FSINFO_INO;
+ 	sbi->fsinfo_inode = fsinfo_inode;
+ 	insert_inode_hash(fsinfo_inode);
+@@ -1866,8 +1874,7 @@ int fat_fill_super(struct super_block *sb, void *data, int silent, int isvfat,
+ 		iput(fat_inode);
+ 	unload_nls(sbi->nls_io);
+ 	unload_nls(sbi->nls_disk);
+-	if (sbi->options.iocharset != fat_default_iocharset)
+-		kfree(sbi->options.iocharset);
++	fat_reset_iocharset(&sbi->options);
+ 	sb->s_fs_info = NULL;
+ 	kfree(sbi);
+ 	return error;
+diff --git a/fs/squashfs/block.c b/fs/squashfs/block.c
+index 2751476e6..1436c785a 100644
+--- a/fs/squashfs/block.c
++++ b/fs/squashfs/block.c
+@@ -26,7 +26,12 @@
+  * datablocks and metadata blocks.
+  */
+ 
++#include <linux/blkdev.h>
+ #include <linux/fs.h>
++#include <linux/swap.h>
++#include <linux/pagemap.h>
++#include <linux/moduleparam.h>
++#include <linux/memory_short.h>
+ #include <linux/vfs.h>
+ #include <linux/slab.h>
+ #include <linux/string.h>
+@@ -79,6 +84,29 @@ static struct buffer_head *get_block_length(struct super_block *sb,
+ }
+ 
+ 
++/*
++ * The packed copy of a block stays in the page cache of the loop device after it
++ * was unpacked, and is hardly ever read again. When memory is short, put it
++ * first in the row of what is thrown out, before pages that are in use.
++ */
++static bool drop_packed __read_mostly = true;
++module_param(drop_packed, bool, 0644);
++
++static void squashfs_drop_packed(struct super_block *sb, u64 block, int count)
++{
++	int shift = PAGE_SHIFT - sb->s_blocksize_bits;
++	pgoff_t index = block >> shift, last = (block + count - 1) >> shift;
++	struct page *page;
++
++	for (; index <= last; index++) {
++		page = find_get_page(sb->s_bdev->bd_inode->i_mapping, index);
++		if (page) {
++			deactivate_file_page(page);
++			put_page(page);
++		}
++	}
++}
++
+ /*
+  * Read and decompress a metadata block or datablock.  Length is non-zero
+  * if a datablock is being read (the size is stored elsewhere in the
+@@ -96,6 +124,9 @@ int squashfs_read_data(struct super_block *sb, u64 index, int length,
+ 	int offset = index & ((1 << msblk->devblksize_log2) - 1);
+ 	u64 cur_index = index >> msblk->devblksize_log2;
+ 	int bytes, compressed, b = 0, k = 0, avail, i;
++	struct blk_plug plug;
++	u64 first_index = cur_index;
++	bool datablock = length != 0;
+ 
+ 	bh = kcalloc(((output->length + msblk->devblksize - 1)
+ 		>> msblk->devblksize_log2) + 1, sizeof(*bh), GFP_KERNEL);
+@@ -125,7 +156,9 @@ int squashfs_read_data(struct super_block *sb, u64 index, int length,
+ 				goto block_release;
+ 			bytes += msblk->devblksize;
+ 		}
++		blk_start_plug(&plug);
+ 		ll_rw_block(REQ_OP_READ, 0, b, bh);
++		blk_finish_plug(&plug);
+ 	} else {
+ 		/*
+ 		 * Metadata block.
+@@ -157,7 +190,9 @@ int squashfs_read_data(struct super_block *sb, u64 index, int length,
+ 				goto block_release;
+ 			bytes += msblk->devblksize;
+ 		}
++		blk_start_plug(&plug);
+ 		ll_rw_block(REQ_OP_READ, 0, b - 1, bh + 1);
++		blk_finish_plug(&plug);
+ 	}
+ 
+ 	for (i = 0; i < b; i++) {
+@@ -200,6 +235,9 @@ int squashfs_read_data(struct super_block *sb, u64 index, int length,
+ 		squashfs_finish_page(output);
+ 	}
+ 
++	if (datablock && drop_packed && memory_is_short())
++		squashfs_drop_packed(sb, first_index, b);
++
+ 	kfree(bh);
+ 	return length;
+ 
+diff --git a/fs/squashfs/super.c b/fs/squashfs/super.c
+index cf01e15a7..fbf0ac79a 100644
+--- a/fs/squashfs/super.c
++++ b/fs/squashfs/super.c
+@@ -29,6 +29,8 @@
+ 
+ #define pr_fmt(fmt) KBUILD_MODNAME ": " fmt
+ 
++#include <linux/blkdev.h>
++#include <linux/backing-dev.h>
+ #include <linux/fs.h>
+ #include <linux/vfs.h>
+ #include <linux/slab.h>
+@@ -76,6 +78,30 @@ static const struct squashfs_decompressor *supported_squashfs_filesystem(short
+ }
+ 
+ 
++/*
++ * Squashfs reads and unpacks a whole block (128 KB) whenever one page of it is
++ * needed, and gives all its pages to the page cache. Read-ahead on top of that
++ * only made a page fault in a program unpack the neighbouring block as well,
++ * which doubled the work and the memory. Newer kernels (since 5.17) switch it
++ * off the same way.
++ */
++static int squashfs_bdi_init(struct super_block *sb)
++{
++	int err;
++
++	bdi_put(sb->s_bdi);
++	sb->s_bdi = &noop_backing_dev_info;
++
++	err = super_setup_bdi_name(sb, "squashfs_%u_%u", MAJOR(sb->s_dev),
++				   MINOR(sb->s_dev));
++	if (err)
++		return err;
++
++	sb->s_bdi->ra_pages = 0;
++	sb->s_bdi->io_pages = 0;
++	return 0;
++}
++
+ static int squashfs_fill_super(struct super_block *sb, void *data, int silent)
+ {
+ 	struct squashfs_sb_info *msblk;
+@@ -96,6 +122,12 @@ static int squashfs_fill_super(struct super_block *sb, void *data, int silent)
+ 	}
+ 	msblk = sb->s_fs_info;
+ 
++	err = squashfs_bdi_init(sb);
++	if (err) {
++		ERROR("Failed to set up the backing device info\n");
++		goto failed_mount;
++	}
++
+ 	msblk->devblksize = sb_min_blocksize(sb, SQUASHFS_DEVBLK_SIZE);
+ 	msblk->devblksize_log2 = ffz(~msblk->devblksize);
+ 
+diff --git a/include/linux/memory_short.h b/include/linux/memory_short.h
+new file mode 100644
+index 000000000..73ff766d9
+--- /dev/null
++++ b/include/linux/memory_short.h
+@@ -0,0 +1,12 @@
++/* SPDX-License-Identifier: GPL-2.0 */
++#ifndef _LINUX_MEMORY_SHORT_H
++#define _LINUX_MEMORY_SHORT_H
++
++/*
++ * True while file pages that were thrown out are read from the card again and
++ * again, see mm/workingset.c. A hint only: nothing may depend on it for more
++ * than speed.
++ */
++bool memory_is_short(void);
++
++#endif
+diff --git a/include/linux/netdevice.h b/include/linux/netdevice.h
+index 46bf7cc7d..d29d7dadc 100644
+--- a/include/linux/netdevice.h
++++ b/include/linux/netdevice.h
+@@ -1693,13 +1693,11 @@ struct net_device {
+ #ifdef CONFIG_NET_L3_MASTER_DEV
+ 	const struct l3mdev_ops	*l3mdev_ops;
+ #endif
+-#if IS_ENABLED(CONFIG_IPV6)
++	/* always there: the modules on the card know this layout */
+ 	const struct ndisc_ops *ndisc_ops;
+-#endif
+ 
+-#ifdef CONFIG_XFRM
++	/* always there: the modules on the card know this layout */
+ 	const struct xfrmdev_ops *xfrmdev_ops;
+-#endif
+ 
+ 	const struct header_ops *header_ops;
+ 
+diff --git a/include/linux/skbuff.h b/include/linux/skbuff.h
+index 051e0939e..fe4ab7608 100644
+--- a/include/linux/skbuff.h
++++ b/include/linux/skbuff.h
+@@ -689,9 +689,8 @@ struct sk_buff {
+ 
+ 	unsigned long		_skb_refdst;
+ 	void			(*destructor)(struct sk_buff *skb);
+-#ifdef CONFIG_XFRM
++	/* always there: the modules on the card know this layout */
+ 	struct	sec_path	*sp;
+-#endif
+ #if defined(CONFIG_NF_CONNTRACK) || defined(CONFIG_NF_CONNTRACK_MODULE)
+ 	unsigned long		 _nfct;
+ #endif
+@@ -765,9 +764,8 @@ struct sk_buff {
+ 	__u8			csum_not_inet:1;
+ 
+ 	__u8			dst_pending_confirm:1;
+-#ifdef CONFIG_IPV6_NDISC_NODETYPE
++	/* always there: the modules on the card know this layout */
+ 	__u8			ndisc_nodetype:2;
+-#endif
+ 	__u8			ipvs_property:1;
+ 	__u8			inner_protocol_type:1;
+ 	__u8			remcsum_offload:1;
+diff --git a/kernel/sched/wait.c b/kernel/sched/wait.c
+index 98feab793..929ecb7d6 100644
+--- a/kernel/sched/wait.c
++++ b/kernel/sched/wait.c
+@@ -27,7 +27,7 @@ void add_wait_queue(struct wait_queue_head *wq_head, struct wait_queue_entry *wq
+ 
+ 	wq_entry->flags &= ~WQ_FLAG_EXCLUSIVE;
+ 	spin_lock_irqsave(&wq_head->lock, flags);
+-	__add_wait_queue_entry_tail(wq_head, wq_entry);
++	__add_wait_queue(wq_head, wq_entry);
+ 	spin_unlock_irqrestore(&wq_head->lock, flags);
+ }
+ EXPORT_SYMBOL(add_wait_queue);
+diff --git a/kernel/softirq.c b/kernel/softirq.c
+index 4e09821f9..f37b8843e 100644
+--- a/kernel/softirq.c
++++ b/kernel/softirq.c
+@@ -79,12 +79,16 @@ static void wakeup_softirqd(void)
+ 
+ /*
+  * If ksoftirqd is scheduled, we do not want to process pending softirqs
+- * right now. Let ksoftirqd handle this at its own rate, to get fairness.
++ * right now. Let ksoftirqd handle this at its own rate, to get fairness,
++ * unless we're doing some of the synchronous softirqs.
+  */
+-static bool ksoftirqd_running(void)
++#define SOFTIRQ_NOW_MASK ((1 << HI_SOFTIRQ) | (1 << TASKLET_SOFTIRQ))
++static bool ksoftirqd_running(unsigned long pending)
+ {
+ 	struct task_struct *tsk = __this_cpu_read(ksoftirqd);
+ 
++	if (pending & SOFTIRQ_NOW_MASK)
++		return false;
+ 	return tsk && (tsk->state == TASK_RUNNING);
+ }
+ 
+@@ -324,7 +328,7 @@ asmlinkage __visible void do_softirq(void)
+ 
+ 	pending = local_softirq_pending();
+ 
+-	if (pending && !ksoftirqd_running())
++	if (pending && !ksoftirqd_running(pending))
+ 		do_softirq_own_stack();
+ 
+ 	local_irq_restore(flags);
+@@ -351,7 +355,7 @@ void irq_enter(void)
+ 
+ static inline void invoke_softirq(void)
+ {
+-	if (ksoftirqd_running())
++	if (ksoftirqd_running(local_softirq_pending()))
+ 		return;
+ 
+ 	if (!force_irqthreads) {
+@@ -382,7 +386,7 @@ static inline void tick_irq_exit(void)
+ 
+ 	/* Make sure that timer wheel updates are propagated */
+ 	if ((idle_cpu(cpu) && !need_resched()) || tick_nohz_full_cpu(cpu)) {
+-		if (!in_interrupt())
++		if (!in_irq())
+ 			tick_nohz_irq_exit();
+ 	}
+ #endif
+diff --git a/kernel/time/tick-sched.c b/kernel/time/tick-sched.c
+index dfa4a117f..3c7b40051 100644
+--- a/kernel/time/tick-sched.c
++++ b/kernel/time/tick-sched.c
+@@ -60,8 +60,9 @@ static void tick_do_update_jiffies64(ktime_t now)
+ 
+ 	/*
+ 	 * Do a quick check without holding jiffies_lock:
++	 * The READ_ONCE() pairs with two updates done later in this function.
+ 	 */
+-	delta = ktime_sub(now, last_jiffies_update);
++	delta = ktime_sub(now, READ_ONCE(last_jiffies_update));
+ 	if (delta < tick_period)
+ 		return;
+ 
+@@ -72,8 +73,9 @@ static void tick_do_update_jiffies64(ktime_t now)
+ 	if (delta >= tick_period) {
+ 
+ 		delta = ktime_sub(delta, tick_period);
+-		last_jiffies_update = ktime_add(last_jiffies_update,
+-						tick_period);
++		/* Pairs with the lockless read in this function. */
++		WRITE_ONCE(last_jiffies_update,
++			   ktime_add(last_jiffies_update, tick_period));
+ 
+ 		/* Slow path for long timeouts */
+ 		if (unlikely(delta >= tick_period)) {
+@@ -81,8 +83,10 @@ static void tick_do_update_jiffies64(ktime_t now)
+ 
+ 			ticks = ktime_divns(delta, incr);
+ 
+-			last_jiffies_update = ktime_add_ns(last_jiffies_update,
+-							   incr * ticks);
++			/* Pairs with the lockless read in this function. */
++			WRITE_ONCE(last_jiffies_update,
++				   ktime_add_ns(last_jiffies_update,
++						incr * ticks));
+ 		}
+ 		do_timer(++ticks);
+ 
+@@ -676,7 +680,7 @@ static void tick_nohz_restart(struct tick_sched *ts, ktime_t now)
+ 
+ static inline bool local_timer_softirq_pending(void)
+ {
+-	return local_softirq_pending() & TIMER_SOFTIRQ;
++	return local_softirq_pending() & BIT(TIMER_SOFTIRQ);
+ }
+ 
+ static ktime_t tick_nohz_stop_sched_tick(struct tick_sched *ts,
+@@ -820,12 +824,13 @@ static ktime_t tick_nohz_stop_sched_tick(struct tick_sched *ts,
+ 		goto out;
+ 	}
+ 
+-	hrtimer_set_expires(&ts->sched_timer, tick);
+-
+-	if (ts->nohz_mode == NOHZ_MODE_HIGHRES)
+-		hrtimer_start_expires(&ts->sched_timer, HRTIMER_MODE_ABS_PINNED);
+-	else
++	if (ts->nohz_mode == NOHZ_MODE_HIGHRES) {
++		hrtimer_start(&ts->sched_timer, tick, HRTIMER_MODE_ABS_PINNED);
++	} else {
++		hrtimer_set_expires(&ts->sched_timer, tick);
+ 		tick_program_event(tick, 1);
++	}
++
+ out:
+ 	/*
+ 	 * Update the estimated sleep length until the next timer
+@@ -907,7 +912,7 @@ static bool can_stop_idle_tick(int cpu, struct tick_sched *ts)
+ 	if (unlikely(local_softirq_pending() && cpu_online(cpu))) {
+ 		static int ratelimit;
+ 
+-		if (ratelimit < 10 &&
++		if (ratelimit < 10 && !in_softirq() &&
+ 		    (local_softirq_pending() & SOFTIRQ_STOP_IDLE_MASK)) {
+ 			pr_warn("NOHZ: local_softirq_pending %02x\n",
+ 				(unsigned int) local_softirq_pending());
+diff --git a/mm/filemap.c b/mm/filemap.c
+index 594d73fef..2fd497548 100644
+--- a/mm/filemap.c
++++ b/mm/filemap.c
+@@ -10,6 +10,8 @@
+  * the NFS filesystem used to do this differently, for example)
+  */
+ #include <linux/export.h>
++#include <linux/moduleparam.h>
++#include <linux/memory_short.h>
+ #include <linux/compiler.h>
+ #include <linux/dax.h>
+ #include <linux/fs.h>
+@@ -2290,6 +2292,16 @@ static int page_cache_read(struct file *file, pgoff_t offset, gfp_t gfp_mask)
+ 
+ #define MMAP_LOTSAMISS  (100)
+ 
++/*
++ * A page that is missing in a mapped file is read together with the 128 KB
++ * around it. That is right while there is room: the next pages are often needed
++ * soon. When memory is short most of them are thrown out again unused, and they
++ * push out what is used, so only this much is read then. A program that goes on
++ * in order still gets the full read-ahead. 0 is the old way.
++ */
++static unsigned int mapped_around_kb __read_mostly = 16;
++module_param(mapped_around_kb, uint, 0644);
++
+ /*
+  * Synchronous readahead happens when we don't even find
+  * a page in the page cache at all.
+@@ -2300,6 +2312,7 @@ static void do_sync_mmap_readahead(struct vm_area_struct *vma,
+ 				   pgoff_t offset)
+ {
+ 	struct address_space *mapping = file->f_mapping;
++	unsigned int around;
+ 
+ 	/* If we don't want any read-ahead, don't bother */
+ 	if (vma->vm_flags & VM_RAND_READ)
+@@ -2327,9 +2340,13 @@ static void do_sync_mmap_readahead(struct vm_area_struct *vma,
+ 	/*
+ 	 * mmap read-around
+ 	 */
+-	ra->start = max_t(long, 0, offset - ra->ra_pages / 2);
+-	ra->size = ra->ra_pages;
+-	ra->async_size = ra->ra_pages / 4;
++	around = ra->ra_pages;
++	if (mapped_around_kb && memory_is_short())
++		around = min_t(unsigned int, around,
++			       max(mapped_around_kb >> (PAGE_SHIFT - 10), 1U));
++	ra->start = max_t(long, 0, offset - around / 2);
++	ra->size = around;
++	ra->async_size = around / 4;
+ 	ra_submit(ra, mapping, file);
+ }
+ 
+diff --git a/mm/slub.c b/mm/slub.c
+index 8e1c027a3..36f6bc4bb 100644
+--- a/mm/slub.c
++++ b/mm/slub.c
+@@ -2169,6 +2169,7 @@ static void deactivate_slab(struct kmem_cache *s, struct page *page,
+ 
+ 	c->page = NULL;
+ 	c->freelist = NULL;
++	c->tid = next_tid(c->tid);
+ }
+ 
+ /*
+@@ -2304,8 +2305,6 @@ static inline void flush_slab(struct kmem_cache *s, struct kmem_cache_cpu *c)
+ {
+ 	stat(s, CPUSLAB_FLUSH);
+ 	deactivate_slab(s, c->page, c->freelist, c);
+-
+-	c->tid = next_tid(c->tid);
+ }
+ 
+ /*
+@@ -2580,6 +2579,7 @@ static void *___slab_alloc(struct kmem_cache *s, gfp_t gfpflags, int node,
+ 
+ 	if (!freelist) {
+ 		c->page = NULL;
++		c->tid = next_tid(c->tid);
+ 		stat(s, DEACTIVATE_BYPASS);
+ 		goto new_slab;
+ 	}
+@@ -2966,11 +2966,13 @@ static __always_inline void do_slab_free(struct kmem_cache *s,
+ 	barrier();
+ 
+ 	if (likely(page == c->page)) {
+-		set_freepointer(s, tail_obj, c->freelist);
++		void **freelist = READ_ONCE(c->freelist);
++
++		set_freepointer(s, tail_obj, freelist);
+ 
+ 		if (unlikely(!this_cpu_cmpxchg_double(
+ 				s->cpu_slab->freelist, s->cpu_slab->tid,
+-				c->freelist, tid,
++				freelist, tid,
+ 				head, next_tid(tid)))) {
+ 
+ 			note_cmpxchg_failure("slab_free", s, tid);
+@@ -3145,6 +3147,15 @@ int kmem_cache_alloc_bulk(struct kmem_cache *s, gfp_t flags, size_t size,
+ 		void *object = c->freelist;
+ 
+ 		if (unlikely(!object)) {
++			/*
++			 * We may have removed an object from c->freelist using
++			 * the fastpath in the previous iteration; in that case,
++			 * c->tid has not been bumped yet.
++			 * Since ___slab_alloc() may reenable interrupts while
++			 * allocating memory, we should bump c->tid now.
++			 */
++			c->tid = next_tid(c->tid);
++
+ 			/*
+ 			 * Invoking slow path likely have side-effect
+ 			 * of re-populating per CPU c->freelist
+@@ -5690,11 +5701,20 @@ static void sysfs_slab_remove_workfn(struct work_struct *work)
+ 	kobject_put(&s->kobj);
+ }
+ 
++/*
++ * /sys/kernel/slab has some forty files for each of about a hundred caches.
++ * Nobody reads them on a handheld, but they take about half a megabyte that
++ * can't be reclaimed. /proc/slabinfo tells the same. slub_sysfs=1 on the kernel
++ * command line brings them back.
++ */
++static bool slub_sysfs __read_mostly;
++core_param(slub_sysfs, slub_sysfs, bool, 0444);
++
+ static int sysfs_slab_add(struct kmem_cache *s)
+ {
+ 	int err;
+ 	const char *name;
+-	struct kset *kset = cache_kset(s);
++	struct kset *kset = slub_sysfs ? cache_kset(s) : NULL;
+ 	int unmergeable = slab_unmergeable(s);
+ 
+ 	INIT_WORK(&s->kobj_remove_work, sysfs_slab_remove_workfn);
+@@ -5792,6 +5812,9 @@ static int sysfs_slab_alias(struct kmem_cache *s, const char *name)
+ {
+ 	struct saved_alias *al;
+ 
++	if (!slub_sysfs)
++		return 0;
++
+ 	if (slab_state == FULL) {
+ 		/*
+ 		 * If we have a leftover link then remove it.
+diff --git a/mm/vmscan.c b/mm/vmscan.c
+index eb2f0315b..35f5a6383 100644
+--- a/mm/vmscan.c
++++ b/mm/vmscan.c
+@@ -297,10 +297,13 @@ EXPORT_SYMBOL(register_shrinker);
+  */
+ void unregister_shrinker(struct shrinker *shrinker)
+ {
++	if (!shrinker->nr_deferred)
++		return;
+ 	down_write(&shrinker_rwsem);
+ 	list_del(&shrinker->list);
+ 	up_write(&shrinker_rwsem);
+ 	kfree(shrinker->nr_deferred);
++	shrinker->nr_deferred = NULL;
+ }
+ EXPORT_SYMBOL(unregister_shrinker);
+ 
+@@ -499,6 +502,15 @@ static unsigned long shrink_slab(gfp_t gfp_mask, int nid,
+ 			sc.nid = 0;
+ 
+ 		freed += do_shrink_slab(&sc, shrinker, nr_scanned, nr_eligible);
++		/*
++		 * Bail out if someone want to register a new shrinker to
++		 * prevent the regsitration from being stalled for long periods
++		 * by parallel ongoing shrinking.
++		 */
++		if (rwsem_is_contended(&shrinker_rwsem)) {
++			freed = freed ? : 1;
++			break;
++		}
+ 	}
+ 
+ 	up_read(&shrinker_rwsem);
+@@ -2096,6 +2108,17 @@ static void shrink_active_list(unsigned long nr_to_scan,
+  *    1TB     101        10GB
+  *   10TB     320        32GB
+  */
++/*
++ * When memory is short and file pages that were thrown out are read again and
++ * again, also look for unused memory of programs and move it to swap. Without
++ * this only file pages are thrown out as long as many of them are inactive, and
++ * a large game waits for the card all the time. 1 is what newer kernels do since
++ * 5.3 ("mm: vmscan: scan anonymous pages on file refaults"), 2 is from 5.8 ("mm:
++ * workingset: let cache workingset challenge anon"), 0 is the old way.
++ */
++unsigned int swap_unused __read_mostly = 3;
++module_param(swap_unused, uint, 0644);
++
+ static bool inactive_list_is_low(struct lruvec *lruvec, bool file,
+ 				 struct mem_cgroup *memcg,
+ 				 struct scan_control *sc, bool actual_reclaim)
+@@ -2128,7 +2151,8 @@ static bool inactive_list_is_low(struct lruvec *lruvec, bool file,
+ 	 * is being established. Disable active list protection to get
+ 	 * rid of the stale workingset quickly.
+ 	 */
+-	if (file && actual_reclaim && lruvec->refaults != refaults) {
++	if (file && (actual_reclaim || (swap_unused & 1)) &&
++	    lruvec->refaults != refaults) {
+ 		inactive_ratio = 0;
+ 	} else {
+ 		gb = (inactive + active) >> (30 - PAGE_SHIFT);
+diff --git a/mm/workingset.c b/mm/workingset.c
+index b997c9de2..78398891f 100644
+--- a/mm/workingset.c
++++ b/mm/workingset.c
+@@ -6,6 +6,9 @@
+  */
+ 
+ #include <linux/memcontrol.h>
++#include <linux/memory_short.h>
++#include <linux/moduleparam.h>
++#include <linux/jiffies.h>
+ #include <linux/writeback.h>
+ #include <linux/shmem_fs.h>
+ #include <linux/pagemap.h>
+@@ -16,6 +19,56 @@
+ #include <linux/fs.h>
+ #include <linux/mm.h>
+ 
++extern unsigned int swap_unused;	/* vmscan.c */
++
++/*
++ * Memory counts as short from the moment this many pages, thrown out a short
++ * while ago, had to be read again within one second, and until SHORT_HOLD after
++ * the last such second. 0 is never, 1 is nearly always.
++ */
++#define SHORT_HOLD	(4 * HZ)
++static unsigned int short_refaults __read_mostly = 128;
++module_param(short_refaults, uint, 0644);
++
++static unsigned long short_second, short_until;
++static unsigned int short_count;
++static bool short_now;
++
++static void note_refault(void)
++{
++	unsigned long now = jiffies;
++
++	/* a hint only, so it doesn't matter when two of these overlap */
++	if (time_after_eq(now, READ_ONCE(short_second) + HZ)) {
++		WRITE_ONCE(short_second, now);
++		short_count = 0;
++	}
++	if (++short_count >= READ_ONCE(short_refaults) &&
++	    READ_ONCE(short_refaults)) {
++		WRITE_ONCE(short_until, now + SHORT_HOLD);
++		WRITE_ONCE(short_now, true);
++	}
++}
++
++bool memory_is_short(void)
++{
++	if (likely(!READ_ONCE(short_now)))
++		return false;
++	if (time_before(jiffies, READ_ONCE(short_until)))
++		return true;
++	WRITE_ONCE(short_now, false);
++	return false;
++}
++
++static int memory_short_get(char *buf, const struct kernel_param *kp)
++{
++	return sprintf(buf, "%d\n", memory_is_short());
++}
++static const struct kernel_param_ops memory_short_ops = {
++	.get = memory_short_get,
++};
++module_param_cb(memory_short, &memory_short_ops, NULL, 0444);
++
+ /*
+  *		Double CLOCK lists
+  *
+@@ -270,6 +323,15 @@ bool workingset_refault(void *shadow)
+ 	lruvec = mem_cgroup_lruvec(pgdat, memcg);
+ 	refault = atomic_long_read(&lruvec->inactive_age);
+ 	active_file = lruvec_lru_size(lruvec, LRU_ACTIVE_FILE, MAX_NR_ZONES);
++	/*
++	 * With swap the file pages could also have the room that unused
++	 * memory of programs takes.
++	 */
++	if ((swap_unused & 2) && mem_cgroup_get_nr_swap_pages(memcg) > 0)
++		active_file += lruvec_lru_size(lruvec, LRU_INACTIVE_ANON,
++					       MAX_NR_ZONES) +
++			       lruvec_lru_size(lruvec, LRU_ACTIVE_ANON,
++					       MAX_NR_ZONES);
+ 
+ 	/*
+ 	 * The unsigned subtraction here gives an accurate distance
+@@ -290,6 +352,9 @@ bool workingset_refault(void *shadow)
+ 	refault_distance = (refault - eviction) & EVICTION_MASK;
+ 
+ 	inc_lruvec_state(lruvec, WORKINGSET_REFAULT);
++	/* a page that twice the memory would have kept */
++	if (refault_distance <= totalram_pages)
++		note_refault();
+ 
+ 	if (refault_distance <= active_file) {
+ 		inc_lruvec_state(lruvec, WORKINGSET_ACTIVATE);
+diff --git a/net/Makefile b/net/Makefile
+index 14fede520..61727b812 100644
+--- a/net/Makefile
++++ b/net/Makefile
+@@ -6,6 +6,8 @@
+ # Rewritten to use lists instead of if-statements.
+ #
+ 
++subdir-ccflags-y		:= -Os
++
+ obj-$(CONFIG_NET)		:= socket.o core/
+ 
+ tmp-$(CONFIG_COMPAT) 		:= compat.o
+diff --git a/sound/core/pcm_lib.c b/sound/core/pcm_lib.c
+index db7894bb0..f92124052 100644
+--- a/sound/core/pcm_lib.c
++++ b/sound/core/pcm_lib.c
+@@ -1798,11 +1798,14 @@ void snd_pcm_period_elapsed(struct snd_pcm_substream *substream)
+ 	struct snd_pcm_runtime *runtime;
+ 	unsigned long flags;
+ 
+-	if (PCM_RUNTIME_CHECK(substream))
++	if (snd_BUG_ON(!substream))
+ 		return;
+-	runtime = substream->runtime;
+ 
+ 	snd_pcm_stream_lock_irqsave(substream, flags);
++	if (PCM_RUNTIME_CHECK(substream))
++		goto _unlock;
++	runtime = substream->runtime;
++
+ 	if (!snd_pcm_running(substream) ||
+ 	    snd_pcm_update_hw_ptr0(substream, 1) < 0)
+ 		goto _end;
+@@ -1813,6 +1816,7 @@ void snd_pcm_period_elapsed(struct snd_pcm_substream *substream)
+ #endif
+  _end:
+ 	kill_fasync(&runtime->fasync, SIGIO, POLL_IN);
++ _unlock:
+ 	snd_pcm_stream_unlock_irqrestore(substream, flags);
+ }
+ EXPORT_SYMBOL(snd_pcm_period_elapsed);
+diff --git a/sound/soc/soc-generic-dmaengine-pcm.c b/sound/soc/soc-generic-dmaengine-pcm.c
+index d53786498..a3c6f8428 100644
+--- a/sound/soc/soc-generic-dmaengine-pcm.c
++++ b/sound/soc/soc-generic-dmaengine-pcm.c
+@@ -274,7 +274,13 @@ static int dmaengine_pcm_new(struct snd_soc_pcm_runtime *rtd)
+ 		prealloc_buffer_size = config->prealloc_buffer_size;
+ 		max_buffer_size = config->pcm_hardware->buffer_bytes_max;
+ 	} else {
+-		prealloc_buffer_size = 512 * 1024;
++		/*
++		 * These pages stay taken as long as the sound card exists. It
++		 * used to be 512 KB for each direction, a lot out of 64 MB. The
++		 * loudspeaker gets half a second in every format up to 48 kHz,
++		 * recording gets its pages when a program really records.
++		 */
++		prealloc_buffer_size = 192 * 1024;
+ 		max_buffer_size = SIZE_MAX;
+ 	}
+ 
+@@ -304,7 +310,9 @@ static int dmaengine_pcm_new(struct snd_soc_pcm_runtime *rtd)
+ 		ret = snd_pcm_lib_preallocate_pages(substream,
+ 				SNDRV_DMA_TYPE_DEV_IRAM,
+ 				dmaengine_dma_dev(pcm, substream),
+-				prealloc_buffer_size,
++				i == SNDRV_PCM_STREAM_CAPTURE &&
++				!(config && config->prealloc_buffer_size) ?
++					0 : prealloc_buffer_size,
+ 				max_buffer_size);
+ 		if (ret)
+ 			return ret;

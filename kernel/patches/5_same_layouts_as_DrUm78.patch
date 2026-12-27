@@ -1,0 +1,304 @@
+diff -ru s5/include/linux/blkdev.h s6/include/linux/blkdev.h
+--- s5/include/linux/blkdev.h	2026-12-25 00:56:47.842943042 +0000
++++ s6/include/linux/blkdev.h	2026-12-26 08:04:25.857538332 +0000
+@@ -585,10 +585,9 @@
+ 	int			bypass_depth;
+ 	atomic_t		mq_freeze_depth;
+ 
+-#if defined(CONFIG_BLK_DEV_BSG)
++	/* always there: modules made for the original kernel know this layout */
+ 	bsg_job_fn		*bsg_job_fn;
+ 	struct bsg_class_device bsg_dev;
+-#endif
+ 
+ #ifdef CONFIG_BLK_DEV_THROTTLING
+ 	/* Throttle data */
+diff -ru s5/include/linux/bsg.h s6/include/linux/bsg.h
+--- s5/include/linux/bsg.h	2026-12-25 00:56:47.842943042 +0000
++++ s6/include/linux/bsg.h	2026-12-26 08:04:25.857954197 +0000
+@@ -5,7 +5,7 @@
+ #include <uapi/linux/bsg.h>
+ 
+ 
+-#if defined(CONFIG_BLK_DEV_BSG)
++/* always there: modules made for the original kernel know this layout */
+ struct bsg_class_device {
+ 	struct device *class_dev;
+ 	struct device *parent;
+@@ -15,6 +15,7 @@
+ 	void (*release)(struct device *);
+ };
+ 
++#if defined(CONFIG_BLK_DEV_BSG)
+ extern int bsg_register_queue(struct request_queue *q,
+ 			      struct device *parent, const char *name,
+ 			      void (*release)(struct device *));
+diff -ru s5/include/linux/cred.h s6/include/linux/cred.h
+--- s5/include/linux/cred.h	2026-12-25 00:56:47.847462227 +0000
++++ s6/include/linux/cred.h	2026-12-26 08:04:25.856078834 +0000
+@@ -131,14 +131,13 @@
+ 	kernel_cap_t	cap_effective;	/* caps we can actually use */
+ 	kernel_cap_t	cap_bset;	/* capability bounding set */
+ 	kernel_cap_t	cap_ambient;	/* Ambient capability set */
+-#ifdef CONFIG_KEYS
++	/* always there: modules made for the original kernel know this layout */
+ 	unsigned char	jit_keyring;	/* default keyring to attach requested
+ 					 * keys to */
+ 	struct key __rcu *session_keyring; /* keyring inherited over fork */
+ 	struct key	*process_keyring; /* keyring private to this process */
+ 	struct key	*thread_keyring; /* keyring private to this thread */
+ 	struct key	*request_key_auth; /* assumed request_key authority */
+-#endif
+ #ifdef CONFIG_SECURITY
+ 	void		*security;	/* subjective LSM security */
+ #endif
+diff -ru s5/include/linux/if_bridge.h s6/include/linux/if_bridge.h
+--- s5/include/linux/if_bridge.h	2026-12-25 00:56:47.861580849 +0000
++++ s6/include/linux/if_bridge.h	2026-12-26 08:04:25.854339298 +0000
+@@ -20,9 +20,8 @@
+ struct br_ip {
+ 	union {
+ 		__be32	ip4;
+-#if IS_ENABLED(CONFIG_IPV6)
++		/* always there: modules made for the original kernel know this layout */
+ 		struct in6_addr ip6;
+-#endif
+ 	} u;
+ 	__be16		proto;
+ 	__u16           vid;
+diff -ru s5/include/linux/sched/user.h s6/include/linux/sched/user.h
+--- s5/include/linux/sched/user.h	2026-12-25 00:56:47.919893209 +0000
++++ s6/include/linux/sched/user.h	2026-12-26 08:04:25.856453603 +0000
+@@ -14,9 +14,8 @@
+ 	atomic_t __count;	/* reference count */
+ 	atomic_t processes;	/* How many processes does this user have? */
+ 	atomic_t sigpending;	/* How many pending signals does this user have? */
+-#ifdef CONFIG_FANOTIFY
++	/* always there: modules made for the original kernel know this layout */
+ 	atomic_t fanotify_listeners;
+-#endif
+ #ifdef CONFIG_EPOLL
+ 	atomic_long_t epoll_watches; /* The number of file descriptors currently watched */
+ #endif
+@@ -28,10 +27,9 @@
+ 	unsigned long unix_inflight;	/* How many files in flight in unix sockets */
+ 	atomic_long_t pipe_bufs;  /* how many pages are allocated in pipe buffers */
+ 
+-#ifdef CONFIG_KEYS
++	/* always there: modules made for the original kernel know this layout */
+ 	struct key *uid_keyring;	/* UID specific keyring */
+ 	struct key *session_keyring;	/* UID's default session keyring */
+-#endif
+ 
+ 	/* Hash table maintenance information */
+ 	struct hlist_node uidhash_node;
+diff -ru s5/include/linux/sched.h s6/include/linux/sched.h
+--- s5/include/linux/sched.h	2026-12-25 00:56:47.919016237 +0000
++++ s6/include/linux/sched.h	2026-12-26 08:04:25.857143795 +0000
+@@ -648,10 +648,9 @@
+ #ifdef CONFIG_COMPAT_BRK
+ 	unsigned			brk_randomized:1;
+ #endif
+-#ifdef CONFIG_CGROUPS
++	/* always there: modules made for the original kernel know this layout */
+ 	/* disallow userland-initiated cgroup migration */
+ 	unsigned			no_cgroup_migration:1;
+-#endif
+ 
+ 	unsigned long			atomic_flags; /* Flags requiring atomic access. */
+ 
+@@ -902,12 +901,11 @@
+ 	int				cpuset_mem_spread_rotor;
+ 	int				cpuset_slab_spread_rotor;
+ #endif
+-#ifdef CONFIG_CGROUPS
++	/* always there: modules made for the original kernel know this layout */
+ 	/* Control Group info protected by css_set_lock: */
+ 	struct css_set __rcu		*cgroups;
+ 	/* cg_list protected by css_set_lock and tsk->alloc_lock: */
+ 	struct list_head		cg_list;
+-#endif
+ #ifdef CONFIG_INTEL_RDT
+ 	u32				closid;
+ 	u32				rmid;
+diff -ru s5/include/linux/tcp.h s6/include/linux/tcp.h
+--- s5/include/linux/tcp.h	2026-12-25 00:56:47.927441680 +0000
++++ s6/include/linux/tcp.h	2026-12-26 08:04:25.854194983 +0000
+@@ -64,9 +64,8 @@
+ struct tcp_fastopen_cookie {
+ 	union {
+ 		u8	val[TCP_FASTOPEN_COOKIE_MAX];
+-#if IS_ENABLED(CONFIG_IPV6)
++		/* always there: modules made for the original kernel know this layout */
+ 		struct in6_addr addr;
+-#endif
+ 	};
+ 	s8	len;
+ 	bool	exp;	/* In RFC6994 experimental option format */
+diff -ru s5/include/net/inet_hashtables.h s6/include/net/inet_hashtables.h
+--- s5/include/net/inet_hashtables.h	2026-12-25 00:56:47.947025909 +0000
++++ s6/include/net/inet_hashtables.h	2026-12-26 08:04:25.852173040 +0000
+@@ -83,9 +83,8 @@
+ 	signed char		fastreuse;
+ 	signed char		fastreuseport;
+ 	kuid_t			fastuid;
+-#if IS_ENABLED(CONFIG_IPV6)
++	/* always there: modules made for the original kernel know this layout */
+ 	struct in6_addr		fast_v6_rcv_saddr;
+-#endif
+ 	__be32			fast_rcv_saddr;
+ 	unsigned short		fast_sk_family;
+ 	bool			fast_ipv6_only;
+diff -ru s5/include/net/inet_sock.h s6/include/net/inet_sock.h
+--- s5/include/net/inet_sock.h	2026-12-25 00:56:47.947025909 +0000
++++ s6/include/net/inet_sock.h	2026-12-26 08:04:25.851897000 +0000
+@@ -97,12 +97,11 @@
+ 	u32                     ir_mark;
+ 	union {
+ 		struct ip_options_rcu __rcu	*ireq_opt;
+-#if IS_ENABLED(CONFIG_IPV6)
++		/* always there: modules made for the original kernel know this layout */
+ 		struct {
+ 			struct ipv6_txoptions	*ipv6_opt;
+ 			struct sk_buff		*pktopts;
+ 		};
+-#endif
+ 	};
+ };
+ 
+@@ -183,9 +182,8 @@
+ struct inet_sock {
+ 	/* sk and pinet6 has to be the first two members of inet_sock */
+ 	struct sock		sk;
+-#if IS_ENABLED(CONFIG_IPV6)
++	/* always there: modules made for the original kernel know this layout */
+ 	struct ipv6_pinfo	*pinet6;
+-#endif
+ 	/* Socket demultiplex comparisons on incoming packets. */
+ #define inet_daddr		sk.__sk_common.skc_daddr
+ #define inet_rcv_saddr		sk.__sk_common.skc_rcv_saddr
+diff -ru s5/include/net/mac80211.h s6/include/net/mac80211.h
+--- s5/include/net/mac80211.h	2026-12-25 00:56:47.951339461 +0000
++++ s6/include/net/mac80211.h	2026-12-26 08:04:25.855654098 +0000
+@@ -3689,11 +3689,10 @@
+ 	void (*reconfig_complete)(struct ieee80211_hw *hw,
+ 				  enum ieee80211_reconfig_type reconfig_type);
+ 
+-#if IS_ENABLED(CONFIG_IPV6)
++	/* always there: modules made for the original kernel know this layout */
+ 	void (*ipv6_addr_change)(struct ieee80211_hw *hw,
+ 				 struct ieee80211_vif *vif,
+ 				 struct inet6_dev *idev);
+-#endif
+ 	void (*channel_switch_beacon)(struct ieee80211_hw *hw,
+ 				      struct ieee80211_vif *vif,
+ 				      struct cfg80211_chan_def *chandef);
+diff -ru s5/include/net/net_namespace.h s6/include/net/net_namespace.h
+--- s5/include/net/net_namespace.h	2026-12-25 00:56:47.951339461 +0000
++++ s6/include/net/net_namespace.h	2026-12-26 08:04:25.852569756 +0000
+@@ -97,9 +97,8 @@
+ 	struct netns_packet	packet;
+ 	struct netns_unix	unx;
+ 	struct netns_ipv4	ipv4;
+-#if IS_ENABLED(CONFIG_IPV6)
++	/* always there: modules made for the original kernel know this layout */
+ 	struct netns_ipv6	ipv6;
+-#endif
+ #if IS_ENABLED(CONFIG_IEEE802154_6LOWPAN)
+ 	struct netns_ieee802154_lowpan	ieee802154_lowpan;
+ #endif
+@@ -136,9 +135,8 @@
+ 	struct net_generic __rcu	*gen;
+ 
+ 	/* Note : following structs are cache line aligned */
+-#ifdef CONFIG_XFRM
++	/* always there: modules made for the original kernel know this layout */
+ 	struct netns_xfrm	xfrm;
+-#endif
+ #if IS_ENABLED(CONFIG_IP_VS)
+ 	struct netns_ipvs	*ipvs;
+ #endif
+diff -ru s5/include/net/netns/mib.h s6/include/net/netns/mib.h
+--- s5/include/net/netns/mib.h	2026-12-25 00:56:47.955083646 +0000
++++ s6/include/net/netns/mib.h	2026-12-26 08:04:25.852758274 +0000
+@@ -13,14 +13,13 @@
+ 	DEFINE_SNMP_STAT(struct icmp_mib, icmp_statistics);
+ 	DEFINE_SNMP_STAT_ATOMIC(struct icmpmsg_mib, icmpmsg_statistics);
+ 
+-#if IS_ENABLED(CONFIG_IPV6)
++	/* always there: modules made for the original kernel know this layout */
+ 	struct proc_dir_entry *proc_net_devsnmp6;
+ 	DEFINE_SNMP_STAT(struct udp_mib, udp_stats_in6);
+ 	DEFINE_SNMP_STAT(struct udp_mib, udplite_stats_in6);
+ 	DEFINE_SNMP_STAT(struct ipstats_mib, ipv6_statistics);
+ 	DEFINE_SNMP_STAT(struct icmpv6_mib, icmpv6_statistics);
+ 	DEFINE_SNMP_STAT_ATOMIC(struct icmpv6msg_mib, icmpv6msg_statistics);
+-#endif
+ #ifdef CONFIG_XFRM_STATISTICS
+ 	DEFINE_SNMP_STAT(struct linux_xfrm_mib, xfrm_statistics);
+ #endif
+diff -ru s5/include/net/netns/xfrm.h s6/include/net/netns/xfrm.h
+--- s5/include/net/netns/xfrm.h	2026-12-25 00:56:47.955083646 +0000
++++ s6/include/net/netns/xfrm.h	2026-12-26 08:04:25.852902433 +0000
+@@ -67,9 +67,8 @@
+ #endif
+ 
+ 	struct dst_ops		xfrm4_dst_ops;
+-#if IS_ENABLED(CONFIG_IPV6)
++	/* always there: modules made for the original kernel know this layout */
+ 	struct dst_ops		xfrm6_dst_ops;
+-#endif
+ 	spinlock_t xfrm_state_lock;
+ 	spinlock_t xfrm_policy_lock;
+ 	struct mutex xfrm_cfg_mutex;
+diff -ru s5/include/net/sock.h s6/include/net/sock.h
+--- s5/include/net/sock.h	2026-12-25 00:56:47.956910931 +0000
++++ s6/include/net/sock.h	2026-12-26 08:04:25.851435188 +0000
+@@ -185,10 +185,9 @@
+ 	struct proto		*skc_prot;
+ 	possible_net_t		skc_net;
+ 
+-#if IS_ENABLED(CONFIG_IPV6)
++	/* always there: modules made for the original kernel know this layout */
+ 	struct in6_addr		skc_v6_daddr;
+ 	struct in6_addr		skc_v6_rcv_saddr;
+-#endif
+ 
+ 	atomic64_t		skc_cookie;
+ 
+@@ -385,9 +384,8 @@
+ 		struct socket_wq __rcu	*sk_wq;
+ 		struct socket_wq	*sk_wq_raw;
+ 	};
+-#ifdef CONFIG_XFRM
++	/* always there: modules made for the original kernel know this layout */
+ 	struct xfrm_policy __rcu *sk_policy[2];
+-#endif
+ 	struct dst_entry	*sk_rx_dst;
+ 	struct dst_entry __rcu	*sk_dst_cache;
+ 	atomic_t		sk_omem_alloc;
+diff -ru s5/include/net/tcp.h s6/include/net/tcp.h
+--- s5/include/net/tcp.h	2026-12-25 00:56:47.958297318 +0000
++++ s6/include/net/tcp.h	2026-12-26 08:04:25.853923999 +0000
+@@ -1455,9 +1455,8 @@
+ 
+ union tcp_md5_addr {
+ 	struct in_addr  a4;
+-#if IS_ENABLED(CONFIG_IPV6)
++	/* always there: modules made for the original kernel know this layout */
+ 	struct in6_addr	a6;
+-#endif
+ };
+ 
+ /* - key database */
+@@ -1495,9 +1494,8 @@
+ 
+ union tcp_md5sum_block {
+ 	struct tcp4_pseudohdr ip4;
+-#if IS_ENABLED(CONFIG_IPV6)
++	/* always there: modules made for the original kernel know this layout */
+ 	struct tcp6_pseudohdr ip6;
+-#endif
+ };
+ 
+ /* - pool: digest algorithm, hash description and scratch buffer */

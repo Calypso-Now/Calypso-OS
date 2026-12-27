@@ -1,0 +1,29 @@
+diff --git a/arch/arm/boot/dts/sun8i-v3s-funkey.dts b/arch/arm/boot/dts/sun8i-v3s-funkey.dts
+index 7d48b7e16..b93f9f06c 100644
+--- a/arch/arm/boot/dts/sun8i-v3s-funkey.dts
++++ b/arch/arm/boot/dts/sun8i-v3s-funkey.dts
+@@ -66,7 +66,7 @@
+ 
+ 	bat: battery {
+ 		compatible = "simple-battery";
+-		constant-charge-current-max-microamp = <400000>;
++		constant_charge_current_max_microamp = <400000>;
+ 	};
+ };
+ 
+diff --git a/drivers/power/supply/power_supply_core.c b/drivers/power/supply/power_supply_core.c
+index 5af0040a9..02c6340ae 100644
+--- a/drivers/power/supply/power_supply_core.c
++++ b/drivers/power/supply/power_supply_core.c
+@@ -605,9 +605,9 @@ int power_supply_get_battery_info(struct power_supply *psy,
+ 			     &info->precharge_current_ua);
+ 	of_property_read_u32(battery_np, "charge-term-current-microamp",
+ 			     &info->charge_term_current_ua);
+-	of_property_read_u32(battery_np, "constant-charge-current-max-microamp",
++	of_property_read_u32(battery_np, "constant_charge_current_max_microamp",
+ 			     &info->constant_charge_current_max_ua);
+-	of_property_read_u32(battery_np, "constant-charge-voltage-max-microvolt",
++	of_property_read_u32(battery_np, "constant_charge_voltage_max_microvolt",
+ 			     &info->constant_charge_voltage_max_uv);
+ 
+ 	return 0;

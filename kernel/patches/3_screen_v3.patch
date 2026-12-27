@@ -1,0 +1,350 @@
+diff --git a/arch/arm/mm/mmu.c b/arch/arm/mm/mmu.c
+index e46a6a446..7e4f4be58 100644
+--- a/arch/arm/mm/mmu.c
++++ b/arch/arm/mm/mmu.c
+@@ -1296,6 +1296,13 @@ void __init arm_mm_memblock_reserve(void)
+ 	 */
+ 	memblock_reserve(__pa(swapper_pg_dir), SWAPPER_PG_DIR_SIZE);
+ 
++	/*
++	 * FunKey: async_run_entry_fn() silently drops every job whose memory
++	 * lies below 0xc0004000, and whoever waits for it (sound on or off)
++	 * hangs for good. Keep these first 16 KB of RAM out of the allocator.
++	 */
++	memblock_reserve(PHYS_OFFSET, __pa(swapper_pg_dir) - PHYS_OFFSET);
++
+ #ifdef CONFIG_SA1111
+ 	/*
+ 	 * Because of the SA1111 DMA bug, we want to preserve our
+diff --git a/drivers/staging/fbtft/fbtft-bus.c b/drivers/staging/fbtft/fbtft-bus.c
+index 3a58c3e3c..6afe46a72 100644
+--- a/drivers/staging/fbtft/fbtft-bus.c
++++ b/drivers/staging/fbtft/fbtft-bus.c
+@@ -112,7 +112,7 @@ static int prev_write_line_start = -1;
+ static int prev_write_line_end = -1;
+ static int write_line_start = -1;
+ static int write_line_end = -1;
+-static bool lock = false;
++static atomic_t lock = ATOMIC_INIT(0);
+ static ktime_t ts_lock;
+ 
+ int fbtft_start_new_screen_transfer_async(struct fbtft_par *par)
+@@ -124,7 +124,7 @@ int fbtft_start_new_screen_transfer_async(struct fbtft_par *par)
+ 		return -1;
+ 
+ 	/* Received TE interrupt, but still handling previous transfer */
+-	if (lock){
++	if (atomic_xchg(&lock, 1)){
+ /* Debug TE overflows */
+ //#define TE_OVERFLOW_DEBUG
+ #ifdef TE_OVERFLOW_DEBUG
+@@ -148,7 +148,6 @@ int fbtft_start_new_screen_transfer_async(struct fbtft_par *par)
+ #endif //TE_OVERFLOW_DEBUG
+ 		return -1;
+ 	}
+-	lock = true;
+ 	ts_lock = ktime_get();
+ 
+     /* Freq */
+@@ -342,7 +341,7 @@ static void spi_complete_data_write(void *arg)
+ 		if (last_line) {
+ 			/* Start sending cmd init data */
+ 			par->odd_line = !par->odd_line;
+-			lock = false;
++			atomic_set(&lock, 0);
+ 			if (!par->pdata->te_irq_enabled)
+ 				fbtft_start_new_screen_transfer_async(par);
+ 		} else {
+@@ -355,7 +354,7 @@ static void spi_complete_data_write(void *arg)
+ 	} else {
+ 
+ 		/* Release lock */
+-		lock = false;
++		atomic_set(&lock, 0);
+ 
+ 		/* Debug */
+ 		/*int us_to_complete_spi_transfer = (int)ktime_us_delta(ktime_get(), ts_lock);
+diff --git a/drivers/staging/fbtft/fbtft-core.c b/drivers/staging/fbtft/fbtft-core.c
+index bc6018b25..8685a4f11 100755
+--- a/drivers/staging/fbtft/fbtft-core.c
++++ b/drivers/staging/fbtft/fbtft-core.c
+@@ -38,6 +38,8 @@
+ #include <linux/hrtimer.h>
+ #include <linux/list.h>
+ #include <linux/interrupt.h>
++#include <linux/kthread.h>
++#include <uapi/linux/sched/types.h>
+ 
+ /* to support deferred IO */
+ #include <linux/rmap.h>
+@@ -499,11 +501,42 @@ static void fbtft_update_display(struct fbtft_par *par, unsigned int start_line,
+ 	}
+ }
+ 
++/*
++ * Send only pictures that changed.
++ *
++ * Programs that write into the mapped /dev/fb0 without FBIOPAN_DISPLAY used to
++ * have their picture rotated and sent at every refresh of the panel, changed or
++ * not. The panel keeps its picture by itself, so that is only needed after a
++ * write. Writes are seen through page protection, as fb_defio.c does it: before
++ * a picture is rotated its pages are made read-only again, and the first write
++ * after that comes through page_mkwrite. Protecting pages may sleep, so the
++ * refresh interrupt leaves this path to a thread.
++ *
++ * Pictures handed over with FBIOPAN_DISPLAY take the same way as before.
++ */
++static bool resend_always;
++module_param(resend_always, bool, 0644);
++MODULE_PARM_DESC(resend_always, "Rotate and send at every refresh, changed or not (as before)");
++static unsigned int refresh_ms = 500;
++module_param(refresh_ms, uint, 0644);
++MODULE_PARM_DESC(refresh_ms, "Send an unchanged picture again after this many ms (0: never)");
++static unsigned long pictures_sent;
++module_param(pictures_sent, ulong, 0444);
++MODULE_PARM_DESC(pictures_sent, "Pictures rotated and sent without FBIOPAN_DISPLAY");
++
++void fbtft_mark_changed(struct fbtft_par *par)
++{
++	atomic_set(&par->fb_changed, 1);
++}
++EXPORT_SYMBOL(fbtft_mark_changed);
++
+ static void fbtft_mkdirty(struct fb_info *info, int y, int height)
+ {
+ 	struct fbtft_par *par = info->par;
+ 	struct fb_deferred_io *fbdefio = info->fbdefio;
+ 
++	fbtft_mark_changed(par);
++
+ 	/* This disables fbtft's defered io, useful in spi_async mode or
+ 	if any other driver handles screens updates instead of fbtft */
+ 	if (par->spi_async_mode)
+@@ -1052,10 +1085,16 @@ static int fb_deferred_io_mkwrite(struct vm_fault *vmf)
+ 	struct page *cur;
+ 	struct fbtft_par *par = info->par;
+ 
+-	/* This disables fbtft's defered io, useful in spi_async mode or
+-	if any other driver handles screens updates instead of fbtft */
+-	if (par->spi_async_mode)
++	/* spi_async mode: only note that this page changed. The page stays
++	locked until it is writable, so fbtft_protect_pages can't slip in
++	between and miss the write */
++	if (par->spi_async_mode) {
++		lock_page(page);
++		if (vmf->pgoff < PAGE_ALIGN(info->fix.smem_len) >> PAGE_SHIFT)
++			set_bit(vmf->pgoff, par->fb_touched);
++		fbtft_mark_changed(par);
+ 		return VM_FAULT_LOCKED;
++	}
+ 
+ 	/* this is a callback we get when userspace first tries to
+ 	write to the page. we schedule a workqueue. that workqueue
+@@ -1115,6 +1154,19 @@ static const struct vm_operations_struct fb_deferred_io_vm_ops = {
+ 
+ static int fbtft_fb_deferred_io_mmap(struct fb_info *info, struct vm_area_struct *vma)
+ {
++	struct fbtft_par *par = info->par;
++
++	/* The pages are found again through one mapping only. A second device
++	file for the same screen has its own: go back to sending always */
++	if (vma->vm_file) {
++		if (!par->fb_mapping) {
++			ihold(vma->vm_file->f_mapping->host);
++			par->fb_mapping = vma->vm_file->f_mapping;
++		} else if (par->fb_mapping != vma->vm_file->f_mapping) {
++			par->fb_untracked = true;
++		}
++	}
++
+ 	vma->vm_ops = &fb_deferred_io_vm_ops;
+ 	vma->vm_flags |= VM_DONTEXPAND | VM_DONTDUMP;
+ 	if (!(info->flags & FBINFO_VIRTFB))
+@@ -1123,6 +1175,89 @@ static int fbtft_fb_deferred_io_mmap(struct fb_info *info, struct vm_area_struct
+ 	return 0;
+ }
+ 
++/* From here on the next write to a page sent now is noticed again */
++static void fbtft_protect_pages(struct fbtft_par *par)
++{
++	struct fb_info *info = par->info;
++	unsigned int n = PAGE_ALIGN(info->fix.smem_len) >> PAGE_SHIFT;
++	unsigned int i;
++
++	for_each_set_bit(i, par->fb_touched, n) {
++		struct page *page = fb_deferred_io_page(info, i << PAGE_SHIFT);
++
++		lock_page(page);
++		clear_bit(i, par->fb_touched);
++		page_mkclean(page);
++		unlock_page(page);
++	}
++}
++
++/*
++ * A program that writes a new picture at every refresh gains nothing from the
++ * protection and pays a page fault per page. After BUSY_AFTER refreshes in a
++ * row with changes, send without looking until BUSY_UNTIL, then look again.
++ */
++#define BUSY_AFTER	30
++#define BUSY_UNTIL	300
++
++static int fbtft_show_thread(void *data)
++{
++	struct fbtft_par *par = data;
++	int busy = 0;
++
++	while (1) {
++		set_current_state(TASK_INTERRUPTIBLE);
++		if (kthread_should_stop())
++			break;
++		schedule();
++		__set_current_state(TASK_RUNNING);
++		if (kthread_should_stop())
++			break;
++
++		if (ktime_ms_delta(ktime_get(), par->ts_last_shown) > 25 ||
++		    ++busy >= BUSY_UNTIL)
++			busy = 0;
++		if (busy < BUSY_AFTER) {
++			atomic_set(&par->fb_changed, 0);
++			if (!par->fb_untracked)
++				fbtft_protect_pages(par);
++		}
++
++		/* A picture from FBIOPAN_DISPLAY came first, or the last
++		transfer still runs: this one is due at the next refresh */
++		if (par->nb_backbuffers_full > 0 ||
++		    fbtft_start_new_screen_transfer_async(par) < 0) {
++			fbtft_mark_changed(par);
++			continue;
++		}
++		par->ts_last_shown = ktime_get();
++		pictures_sent++;
++	}
++	__set_current_state(TASK_RUNNING);
++	return 0;
++}
++
++/* At a refresh (interrupt), without a picture from FBIOPAN_DISPLAY */
++static void fbtft_show_changed(struct fbtft_par *par)
++{
++	if (atomic_read(&par->fb_changed) || par->fb_untracked ||
++	    (refresh_ms && ktime_ms_delta(ktime_get(), par->ts_last_shown) >= refresh_ms))
++		wake_up_process(par->show_task);
++}
++
++static int fbtft_start_show_thread(struct fbtft_par *par)
++{
++	struct sched_param rt = { .sched_priority = MAX_USER_RT_PRIO / 2 };
++	struct task_struct *t;
++
++	t = kthread_run(fbtft_show_thread, par, "fbtft_show");
++	if (IS_ERR(t))
++		return PTR_ERR(t);
++	sched_setscheduler(t, SCHED_FIFO, &rt);
++	par->show_task = t;
++	return 0;
++}
++
+ /* from pxafb.c */
+ static unsigned int chan_to_field(unsigned int chan, struct fb_bitfield *bf)
+ {
+@@ -1571,6 +1706,11 @@ struct fb_info *fbtft_framebuffer_alloc(struct fbtft_display *display,
+ 	par->vmem_postprocess_rot = vmem_postprocess_rot;
+ #endif //FBTFT_USE_BACK_BUFFERS_COPIES
+ 	par->vmem_postprocess_hid = vmem_postprocess_hid;
++	par->fb_touched = devm_kcalloc(dev, BITS_TO_LONGS(PAGE_ALIGN(vmem_size) >> PAGE_SHIFT),
++				       sizeof(long), GFP_KERNEL);
++	if (!par->fb_touched)
++		goto alloc_fail;
++	atomic_set(&par->fb_changed, 1);
+ 	par->vmem_cur_buf_idx = 0;
+ 	par->vmem_last_full_buf_idx = FBTFT_VMEM_BUFS-1;
+ 	par->vmem_ptr = par->info->screen_buffer + (par->vmem_cur_buf_idx*par->vmem_size);
+@@ -2131,6 +2271,13 @@ static irqreturn_t irq_TE_handler(int irq_no, void *dev_id)
+ 		par->freq_ioctl_processes = 0;
+ 	}
+ 
++	/* No picture handed over: send /dev/fb0 if it changed */
++	if (par->show_task && !resend_always &&
++	    !par->nb_backbuffers_full && !par->interlacing) {
++		fbtft_show_changed(par);
++		return IRQ_HANDLED;
++	}
++
+ 	/* Trigger new SPI transfer */
+ 	fbtft_start_new_screen_transfer_async(pdata->par);
+ 
+@@ -2330,6 +2477,11 @@ int fbtft_probe_common(struct fbtft_display *display,
+ 	if (ret < 0)
+ 		goto out_release;
+ 
++	/* Without the thread every refresh sends the picture, as before */
++	if (par->spi_async_mode && par->pdata->te_irq_enabled &&
++	    fbtft_start_show_thread(par) < 0)
++		dev_warn(dev, "no thread for changed pictures, sending always\n");
++
+ 	/** Initialize TE interrupt */
+ 	if(par->pdata->te_irq_enabled){
+ 		/* Setting TE interrupt on Falling edge for now.
+@@ -2390,6 +2542,12 @@ int fbtft_remove_common(struct device *dev, struct fb_info *info)
+ 	if (par)
+ 		fbtft_par_dbg(DEBUG_DRIVER_INIT_FUNCTIONS, par,
+ 			      "%s()\n", __func__);
++	if (par && par->show_task) {
++		struct task_struct *t = par->show_task;
++
++		par->show_task = NULL;
++		kthread_stop(t);
++	}
+ 	fbtft_unregister_framebuffer(info);
+ 	fbtft_framebuffer_release(info);
+ 
+diff --git a/drivers/staging/fbtft/fbtft-sysfs.c b/drivers/staging/fbtft/fbtft-sysfs.c
+index 7adc3ca40..4a20ef0a4 100644
+--- a/drivers/staging/fbtft/fbtft-sysfs.c
++++ b/drivers/staging/fbtft/fbtft-sysfs.c
+@@ -372,6 +372,7 @@ static ssize_t store_notification(struct device *device,
+ 		par->dirty_lines_end = par->info->var.yres - 1;
+ 		schedule_delayed_work(&par->info->deferred_work, par->info->fbdefio->delay);
+ 	}
++	fbtft_mark_changed(par);
+ 
+ 	return count;
+ }
+@@ -401,6 +402,7 @@ static ssize_t store_low_battery(struct device *device,
+ 		return ret;
+ 
+ 	par->low_battery = par->low_battery?1:0;
++	fbtft_mark_changed(par);
+ 
+ 	return count;
+ }
+diff --git a/include/linux/fbtft.h b/include/linux/fbtft.h
+index daeb7958b..0a9a8634f 100644
+--- a/include/linux/fbtft.h
++++ b/include/linux/fbtft.h
+@@ -333,6 +333,14 @@ struct fbtft_par {
+ 	int write_line_end;
+ 	u32 length_data_transfer;
+ 	bool must_send_data_transfer_cmd;
++
++	/* Send only pictures that changed (see fbtft_show_changed) */
++	unsigned long *fb_touched;		/* one bit per page written since it was last sent */
++	atomic_t fb_changed;			/* something needs sending */
++	bool fb_untracked;			/* writes can't be seen: send at every refresh */
++	struct address_space *fb_mapping;	/* of the /dev/fb0 all programs map */
++	ktime_t ts_last_shown;
++	struct task_struct *show_task;
+ };
+ 
+ #define NUMARGS(...)  (sizeof((int[]){__VA_ARGS__})/sizeof(int))
+@@ -364,6 +372,7 @@ int fbtft_probe_common(struct fbtft_display *display, struct spi_device *sdev,
+ 		       struct platform_device *pdev);
+ int fbtft_remove_common(struct device *dev, struct fb_info *info);
+ void fbtft_set_vmem_buf(struct fbtft_par *par);
++void fbtft_mark_changed(struct fbtft_par *par);
+ 
+ /* fbtft-io.c */
+ int fbtft_write_spi(struct fbtft_par *par, void *buf, size_t len);
