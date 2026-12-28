@@ -4,9 +4,9 @@ Compared with DrUm78's FunKey-OS 2.3.0, which all of this is built on. Without t
 
 - Speeds were read on a real console at the normal 1008 MHz, unless it says otherwise. "Emulator" means it was checked on a PC, not on a console.
 - "FunKey S" or "RG Nano" beside a point means it is only for that console. Everything else is for both.
-- What isn't finished stands under [Being worked on](#being-worked-on).
+- What ran on which console stands under [Tested on](#tested-on).
 
-**On this page:** [System Patches](#system-patches) · [Kernel, FunKey S](#kernel-of-the-funkey-s) · [Kernel, RG Nano](#kernel-of-the-rg-nano) · [Menu](#menu-and-themes) · [Battery](#battery) · [Sound and music](#sound-and-music) · [Performance Mode](#performance-mode) · [Button Profiles](#button-profiles) · [Home wheel and systems](#home-wheel-and-new-systems) · [Apps](#apps) · [Ports](#ports) · [Free games](#free-games) · [Other people's packages](#other-peoples-packages) · [Being worked on](#being-worked-on)
+**On this page:** [System Patches](#system-patches) · [Kernel, FunKey S](#kernel-of-the-funkey-s) · [Kernel, RG Nano](#kernel-of-the-rg-nano) · [Menu](#menu-and-themes) · [Battery](#battery) · [Sound and music](#sound-and-music) · [Performance Mode](#performance-mode) · [Button Profiles](#button-profiles) · [Home wheel and systems](#home-wheel-and-new-systems) · [Apps](#apps) · [Ports](#ports) · [Free games](#free-games) · [Other people's packages](#other-peoples-packages) · [Tested on](#tested-on)
 
 ---
 
@@ -32,7 +32,7 @@ One app that puts our system fixes on the console. It has an **easy toggle**, ON
 | **Menu picture fixes** | Small drawing faults around the home wheel. | Draws the wallpaper and wheel cleanly. | No leftover lines. |
 | **Clean Sound** (off, you can switch it on) | Left and right are added at full strength into one speaker, so loud stereo can crackle. | Mixes half of each. | Cleaner, but quieter. |
 
-Tested: the version before the switch put on 13 parts with 0 errors on a real FunKey S. The version with the switch passed on a real FunKey S too, off and on again. On the RG Nano that has only run in the emulator.
+Tested: the version before the switch put on 13 parts with 0 errors on a real FunKey S. The version with the switch passed on a real FunKey S too, off and on again.
 
 ---
 
@@ -55,7 +55,7 @@ The kernel is the heart of the system: it runs the screen, sound, memory and car
 
 ### Fixed
 
-- **Games that hung on a black screen without sound.** A job stored in the first 16 KB of memory was thrown away, and a game that was starting its sound then waited for ever. It was pure luck which game it hit. That bit of memory is no longer used. In the emulator the old kernel lost 128 of 128 such jobs and ours none. On the console 600 sound starts went through without a hang.
+- **Games that hung on a black screen without sound.** A job stored in the first 16 KB of memory was thrown away, and a game that was starting its sound then waited for ever. It was pure luck which game it hit. That bit of memory is no longer used. In the emulator the old kernel lost 128 of 128 such jobs and ours none. On an RG Nano, DrUm78's kernel with only this fix went through 600 sound starts without a hang.
 - **A rare crash when a game closes its sound.** In the emulator the old kernel crashed after 97 and after 744 tries, ours not once in 200,000. On the console: 55,079 times, no error.
 - **Nine small faults** in the memory manager, timers, waiting programs and the card's file system. Eight are fixes the Linux developers made in later 4.14 versions. With the one for the card, a save is only reported as done once it really is written.
 
@@ -78,19 +78,19 @@ Not every game gains that much. Halo and Nazi Zombies needed 1 to 2% less work f
 
 ### How it was tested
 
-- 115 programs and 30 more games of 14 systems, without a crash
+- 115 programs and 30 more games of 14 systems, and the system never crashed. Two of the 30 games closed by themselves once; started again, both ran
+- One freeze in all this time, caused by a measuring tool of ours. It isn't in the release
 - 80 starts of two big games, a 30 minute game, 30 minutes of doing nothing
 - 1.1 GB written and 1.3 GB read while memory was short, not one wrong byte
 - 7 restarts, back in 27 to 41 seconds
 - On a FunKey S: 56 packages by others and all our apps, all passed
-- Still open: one more short run, and a person checking the picture, sound, every button, the lid and charging by hand
 - A fix for the microphone came last and is in the start script of both consoles
 
 ---
 
 ## Kernel of the RG Nano
 
-The same kernel 6, built for the RG Nano, with the same gains: only changed pictures are sent, about 3.1 MB more memory is free, and the same faults are fixed. It has the same app Kernel 6 to switch it on and off. On the RG Nano the switch itself has only run in the emulator.
+The same kernel 6, built for the RG Nano, with the same gains: only changed pictures are sent, about 3.1 MB more memory is free, and the same faults are fixed. It has the same app Kernel 6 to switch it on and off.
 
 - **Passed on a real RG Nano**, with 3 restarts. Our heaviest test game, Halo, needed 2.9% less time for each picture.
 - That was a shorter test than on the FunKey S, about 60% of it: the parts that depend on the RG Nano's own hardware, and a sample of the rest.
@@ -135,7 +135,7 @@ The menu is RetroFE. Our changes to it are GPL-3.0 like the original.
 - **Icons fit.** Before, a larger icon showed only its upper left corner, or nothing.
 - **Four zombie wallpapers,** drawn by us: Zombie Bunker (on at first), Zombie Theater, Zombie Round 10 and Zombie Perks. A dark band behind the tab names keeps them readable. A wallpaper you chose yourself stays.
 - One Power Off and one Reboot instead of two each.
-- No package is changed for this. The version before the TOOLS tab passed in the emulator. The run on a real console is still to come.
+- No package is changed for this.
 
 ---
 
@@ -167,7 +167,7 @@ An app to set the processor's speed. It always starts at 1008 MHz and **never ch
 - Speeds: 720 and 864 (saves battery), **1008 (normal)**, 1152, and 1200, 1248 and 1296 MHz, which are marked EXPERIMENTAL.
 - Each speed has its color: blue for slow, green for 1008 and 1152, orange to red for experimental.
 - **Experimental speeds** show a warning first and go back by themselves unless you confirm within 15 seconds. They are never saved and never used at start-up.
-- **If the console freezes above 1008,** a helper is there to restart it at 1008. So far we have only seen that work in the emulator.
+- **If the console freezes above 1008,** a helper is there to restart it at 1008.
 - 720 MHz was enough for a Game Boy Advance racing game in our test: 59.8 of 60 pictures a second.
 - Test results for every speed: [README, Speed and overclocking](README.md#speed-and-overclocking).
 
@@ -192,7 +192,7 @@ A new app: choose your own buttons, for every game and emulator, without changin
 
 **Home Wheel Manager** puts tabs on the home wheel and takes them off, and lets you add your own sections. Its list opens in 9.8 seconds instead of 17.9 in our own older version.
 
-**Every emulator can also be started from Libretro** when its tab is off. That was broken for Pokémon Mini, WonderSwan, Neo Geo Pocket, Channel F, MS-DOS, Nintendo DS and Java phone games, and is fixed. Pokémon Mini was checked on a console, the others in the emulator so far.
+**Every emulator can also be started from Libretro** when its tab is off. That was broken for Pokémon Mini, WonderSwan, Neo Geo Pocket, Channel F, MS-DOS, Nintendo DS and Java phone games, and is fixed. 
 
 | System | What we did |
 |---|---|
@@ -289,13 +289,16 @@ Our goal: a package made for DrUm78's FunKey-OS runs here without any change.
 
 ---
 
-## Being worked on
+## Tested on
 
-| What | Now | Goal |
+| What | FunKey S | RG Nano |
 |---|---|---|
-| **The switches of Kernel 6 and System Patches** | Both passed on a FunKey S. On the RG Nano only in the emulator. | Off and on again on a real RG Nano. |
-| **Kernel 6** | Passed on a FunKey S and an RG Nano. | One more short run and the check by hand. |
-| **The final images** | Beta 2.2 ran from a real card on both consoles. Beta 2.4 has started from a real card on an RG Nano, the FunKey S image only in the emulator. | Beta 2.4 started from a real card on a FunKey S too. |
+| **Kernel 6** | Passed the full test on a real console | Passed a shorter one on a real console |
+| **The switches of Kernel 6 and System Patches** | Passed on a real console with 2.1, off and on again | Passed in the emulator |
+| **The images** | 2.2 ran from a real card, 2.4 started in the emulator | 2.2 ran from a real card, 2.4 started from a real card |
+
+- **Not checked by hand for Kernel 6:** a person going through picture, sound, every button, the lid and charging, and one more short run.
+- **Only in the emulator:** the tidied GMenu2X in the version before the TOOLS tab, the helper that restarts a console frozen above 1008 MHz, and the start from Libretro for WonderSwan, Neo Geo Pocket, Channel F, MS-DOS, Nintendo DS and Java phone games. Pokémon Mini was checked on a console.
 
 ## Tried and left out
 

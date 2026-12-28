@@ -1,10 +1,10 @@
-# Calypso OS for the FunKey S and the RG Nano (beta 2.4)
+# Calypso OS 2.4 for the FunKey S and the RG Nano
 
-**Massive, massive gains for your FunKey S and RG Nano.** An extreme improvement over the FunKey-OS it is built on: **6 to 16% more pictures a second** in the two heavy 3D games we measured, about 42 MB of free memory at the home menu instead of about 38 (worked out, [see below](#a-huge-step-up-from-funkey-os)), and the necessary system patches. All of it with an **easy toggle**.
+**Massive, massive gains for your FunKey S and RG Nano.** An extreme improvement over the FunKey-OS it is built on: **6 to 16% more pictures a second** in the two heavy 3D games we measured, about 42 MB of free memory at the home menu instead of about 38 (worked out, [see below](#a-huge-step-up-from-funkey-os)), and the necessary system patches. All of it with an **easy toggle**, and [tested hard](#tested-hard) on real consoles.
 
 A free fan project by [Calypso-Now](https://github.com/Calypso-Now), and a fork of [DrUm78's FunKey-OS](https://github.com/DrUm78/FunKey-OS) 2.3.0 with our changes on top. It is free and must stay free: some parts may not be sold. **It isn't connected with any game company or console maker. Bring your own game files: no bought games are inside.**
 
-**[Kernel 6](#kernel-6-the-part-im-proudest-of)** · **[System Patches](#system-patches-the-necessary-fixes)** · **[Download](#download-and-install)** · **[Everything we changed](CHANGELOG.md)** · **[Three more games](#three-more-games-as-add-ons)** · **[Windows tools](#windows-tools)** · **[Credits and licences](CREDITS.md)**
+**[Tested hard](#tested-hard)** · **[Kernel 6](#kernel-6-the-part-im-proudest-of)** · **[System Patches](#system-patches-the-necessary-fixes)** · **[Download](#download-and-install)** · **[Everything we changed](CHANGELOG.md)** · **[Three more games](#three-more-games-as-add-ons)** · **[Windows tools](#windows-tools)** · **[Credits and licences](CREDITS.md)**
 
 | | |
 |:---:|:---:|
@@ -22,6 +22,22 @@ Kernel 6 and System Patches are two apps in **Applications**. Open one, press A,
 | **System Patches** | <img src="pictures/menu_system_patches_off.png" width="240" alt="System Patches with a gray toggle"> | <img src="pictures/menu_system_patches_on.png" width="240" alt="System Patches with a green toggle"> |
 
 Both are ON from the start. What OFF brings back is under [Going back](#going-back-to-drum78s-system).
+
+## Tested hard
+
+I didn't just build it and hope. This all ran on real consoles:
+
+| | |
+|---|---|
+| **115 programs and 30 more games** of 14 systems on Kernel 6 | the system never crashed |
+| **56 packages by other people**, unchanged | **all 56 run** |
+| **Sound opened and closed 55,079 times** | not one error |
+| **1.1 GB written and 1.3 GB read** while memory was short | not one wrong byte |
+| **80 starts of two big games,** a 30 minute game and 30 minutes of doing nothing | all clean |
+| **10 restarts,** 7 on the FunKey S and 3 on the RG Nano | back every time |
+| **1152 MHz** for about an hour in all, most of it before Kernel 6 | no freeze, no error |
+
+Every number is explained in [CHANGELOG.md](CHANGELOG.md#how-it-was-tested), and what ran on which console is under [Tested on](#tested-on).
 
 ## Kernel 6: the part I'm proudest of
 
@@ -41,13 +57,13 @@ The speed fixes were discovered while making a test port of Halo, and that's why
 - **Why it's faster.** It turns each picture almost twice as fast (0.39 instead of 0.70 thousandths of a second) and only sends pictures that changed. DrUm78's kernel sends the whole picture 60 times a second, always.
 - **More memory for games.** About 3.6 MB more is free on the FunKey S and about 3.1 MB on the RG Nano. On a console with 64 MB, that's a lot.
 - **Your OPKs just work.** I spent the time to make sure of it. I ran 56 packages by other people on it, unchanged, and **all 56 run**, ten N64 ports among them. Its inside matches DrUm78's kernel in all 4,217 data types they share, so existing OPKs are meant to run as they are. Found one that doesn't? Tell me.
-- **Tough.** 115 programs and 30 more games without a crash. Sound opened and closed 55,079 times without an error. 1.1 GB written and 1.3 GB read back without one wrong byte. I also fixed a fault that could leave a game hanging on a black screen, and a rare crash when a game closes its sound.
+- **Tough.** 115 programs and 30 more games, and the system never crashed. Sound opened and closed 55,079 times without an error. 1.1 GB written and 1.3 GB read back without one wrong byte. I also fixed a fault that could leave a game hanging on a black screen, and a rare crash when a game closes its sound.
 - **Build on it.** The full source, the settings for both consoles and a script that builds it with one command are in [kernel](kernel/BUILD.md). I built both kernels again from exactly those files to be sure nothing is missing. OPKs need nothing special: build them with the normal FunKey SDK.
 - **Change your mind whenever you like.** The app **Kernel 6** switches between my kernel and DrUm78's own, as often as you want. **Your games and saves stay on the card.** Switch, turn the console off and on, done.
 
 None of this would exist without DrUm78. It's DrUm78's Linux 4.14.14 underneath, with the same clock and the same voltage.
 
-*The small print: the 56 packages ran on a FunKey S. Each was started and tried, not played through. Switching off and on again passed on a real FunKey S. On the RG Nano the kernel passed its own, shorter test, but the switch has only run in the emulator. Extra kernel modules that need parts I left out, such as IPv6 or SCSI, are refused. All numbers and tests are in [CHANGELOG.md](CHANGELOG.md#kernel-of-the-funkey-s).*
+*The small print: extra kernel modules that need parts I left out, such as IPv6 or SCSI, are refused. All numbers and tests are in [CHANGELOG.md](CHANGELOG.md#kernel-of-the-funkey-s).*
 
 ## System Patches: the necessary fixes
 
@@ -91,14 +107,14 @@ Light games that already ran at full speed look the same. The full list is in [C
 
 You are never stuck with our version. Kernel 6 and System Patches are an easy toggle, and both ask "Are you sure?" before they change anything. Don't switch the console off while they work.
 
-| What | How | Tested |
-|---|---|---|
-| **Kernel** | Open **Kernel 6** and switch it OFF, then turn the console off and on. You get DrUm78's own kernel. Your games and saves stay, and so does our power-on picture. | Passed on a FunKey S, off and on again. RG Nano: only in the emulator |
-| **System fixes** | Open **System Patches** and switch it OFF, then turn the console off and on. It puts back the files that System Patches saved. Your games and saves stay, and so do the music player and our sound settings. Switch it ON to have the fixes again. | Passed on a FunKey S, off and on again. RG Nano: only in the emulator |
-| **Menu look** | Menu key, SET THEME, and pick one of DrUm78's themes, such as RetroRoomCovers. | Not checked one by one |
-| **Speed** | 1008 MHz is the normal speed, and every start uses it. For DS games, set `ds_1152=off` as described [below](#speed-and-overclocking). | Not tried separately |
-| **Extras** | Music in games is on at first: Menu key, MUSIC, Off, and it stays off. Button Profiles and SHOW FPS are off until you switch them on. | |
-| **Everything** | Copy your games and saves to a PC. Then write [DrUm78's own image](https://github.com/DrUm78/FunKey-OS) to a card, or put your old card back in. This is the only full way back: the switches above leave our apps, ports and tabs on the card. | |
+| What | How |
+|---|---|
+| **Kernel** | Open **Kernel 6** and switch it OFF, then turn the console off and on. You get DrUm78's own kernel. Your games and saves stay, and so does our power-on picture. |
+| **System fixes** | Open **System Patches** and switch it OFF, then turn the console off and on. It puts back the files that System Patches saved. Your games and saves stay, and so do the music player and our sound settings. Switch it ON to have the fixes again. |
+| **Menu look** | Menu key, SET THEME, and pick one of DrUm78's themes, such as RetroRoomCovers. |
+| **Speed** | 1008 MHz is the normal speed, and every start uses it. For DS games, set `ds_1152=off` as described [below](#speed-and-overclocking). |
+| **Extras** | Music in games is on at first: Menu key, MUSIC, Off, and it stays off. Button Profiles and SHOW FPS are off until you switch them on. |
+| **Everything** | Copy your games and saves to a PC. Then write [DrUm78's own image](https://github.com/DrUm78/FunKey-OS) to a card, or put your old card back in. This is the only full way back: the switches above leave our apps, ports and tabs on the card. |
 
 ## Please read before installing
 
@@ -111,7 +127,7 @@ To help protect the FunKey's small speaker, we've taken these precautions:
 
 The RG Nano's speaker seems sturdier to us, but overclocking is still a risk on both consoles.
 
-This is a beta. Not everything has been tried on a console yet. Back up your SD card first, and use this at your own risk.
+As with any new system, back up your SD card first, and use it at your own risk.
 
 ## The biggest changes
 
@@ -139,6 +155,8 @@ Get the file for **your** console from the [releases page](https://github.com/Ca
 | `Calypso-OS-beta-2.4-RG-Nano.zip` | only the RG Nano | 747 MB |
 | `Windows-Clip-Maker-1.1.zip` | makes clips for the game lists, on a Windows PC | 27 KB |
 | `Calypso-OS-beta-2.4-source.zip` | the source code of the open parts, and files to relink three of our apps | 76 MB |
+
+*The file names, the release's tag and the About screen still say "beta 2.4". It's the same version.*
 
 To check your download, compare its SHA-256 (in Windows: `certutil -hashfile "the file" SHA256`):
 
@@ -209,7 +227,7 @@ Free to use, for your PC:
 - **Windows Clip Maker**, in the folder [windows-tools](windows-tools) and with every release, turns your own game videos into clips for the game lists (130x130, about 6 seconds), a whole folder at once. It needs `ffmpeg.exe`, which is not included, and it doesn't download any videos.
 - **Warcraft II data maker** converts your own Warcraft II for the port. It is on the [Warcraft II page](https://github.com/Calypso-Now/warcraft2-funkey).
 
-They have only been tried on a single Windows PC so far. They aren't signed, so Windows may warn you.
+They aren't signed, so Windows may warn you.
 
 ## Speed and overclocking
 
@@ -222,7 +240,7 @@ They have only been tried on a single Windows PC so far. They aren't signed, so 
 |---|---|---|
 | ![Performance Mode at 1152 MHz](pictures/performance_1152.png) | ![Performance Mode at 1200 MHz, marked experimental](pictures/performance_1200.png) | ![Warning before 1200 MHz](pictures/performance_1200_warning.png) |
 
-**1152 MHz ran without a problem in all our tests.** That is about an hour of logged testing: on an RG Nano 15 minutes of Conker's Bad Fur Day without a break, about 20 minutes of shorter runs before that and about 17 minutes of a Nintendo DS game; on a FunKey S about 5 minutes of a DS game. No freeze, no error, 33 °C at most in the Conker run. It also stays under the 1.2 GHz the chip is rated for. Every console is a little different, so this is no promise for yours.
+**1152 MHz ran without a problem in all our tests.** That is about an hour of logged testing: on an RG Nano 15 minutes of Conker's Bad Fur Day without a break, about 20 minutes of shorter runs before that and about 17 minutes of a Nintendo DS game; on a FunKey S about 5 minutes of a DS game. The RG Nano runs were made before Kernel 6. No freeze, no error, 33 °C at most in the Conker run. It also stays under the 1.2 GHz the chip is rated for. Every console is a little different, so this is no promise for yours.
 
 **For most games it isn't worth much.** Conker shows it best. Same spot in the level, pictures a second:
 
@@ -252,11 +270,22 @@ How to read these numbers:
 - DS: played by hand, a different run each time, so these are rough. The step from 1152 to 1248 is too small to be sure of.
 - **1200, 1248 and 1296 MHz are above the 1.2 GHz rating or right at it.** They are here as test results, not as advice. Performance Mode marks them EXPERIMENTAL, asks before it uses them, and never saves them. We never tested them on a FunKey S.
 
-## Not finished yet
+## Tested on
 
-- **On the RG Nano** the switches of System Patches and Kernel 6 have only run in the emulator.
-- **Beta 2.4** has started from a real card on an RG Nano. The FunKey S image has only started in the emulator so far. Beta 2.2 ran from a real card on a FunKey S and an RG Nano. The switches passed on a real FunKey S with beta 2.1, off and on.
-- More in [CHANGELOG.md](CHANGELOG.md#being-worked-on).
+Calypso OS 2.4 is the result of many builds, tested on real consoles and in an emulator of both. This is exactly how far each part has come:
+
+| | FunKey S | RG Nano |
+|---|---|---|
+| **Kernel 6** | the full test, on a real console | a shorter one, about 60% of it, on a real console |
+| **The 2.4 image** | started in the emulator; the 2.2 image ran from a real card | started from a real card |
+| **The two toggles, off and on again** | on a real console, with 2.1 | in the emulator |
+| **56 packages by others** | on a real console, each started and tried, not played through | not run |
+| **1152 MHz** | about 5 minutes | about 52 minutes |
+
+- The menu test with 2,000 moves and 201 starts ran in the emulator.
+- The way back to DrUm78's themes wasn't checked theme by theme, and `ds_1152=off` wasn't tried by itself.
+- The two Windows tools ran on one Windows PC.
+- More in [CHANGELOG.md](CHANGELOG.md#tested-on).
 
 ## Name and branding
 
