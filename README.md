@@ -163,7 +163,7 @@ To check your download, compare its SHA-256 (in Windows: `certutil -hashfile "th
 FunKey S   5f12f4179be7f990478e7710c46b9260f993236fb8c8600507c2bae7d1f9b09d
 RG Nano    848b0090bdd7506753a3eadfdeef87673841fbadb2224b8a60402863344e1679
 source     4c0782ab6e6be6090f09a231d1c0e5787b56ac50729fb7cb12863cd065c0b6f1
-Clip Maker bcf2ecca26d8be290aa59f34f6e90b9ed204a1b2dcb194b7f1b7955e3efd2710
+Clip Maker 0b77f590d6bf1503b5c16b322a2487a645a7eb9d1a2c462856fbf517c9dc408e
 ```
 
 1. Use a **spare** card of 8 GB or more. Writing erases it. Keep your present card as it is, so you can always go back.
@@ -218,23 +218,24 @@ Two free country songs by Jason Shaw ([Audionautix.com](https://audionautix.com)
 
 ## Preview clips
 
-Short clips play in the game lists. Every included game and port has a picture and a clip. We recorded the clips ourselves, from the games as they run. For your own games, you can make them yourself:
+Short clips play in the game lists. Every included game and port has a picture and a clip. We recorded the clips ourselves, from the games as they run.
 
 ### Clips for your own games
 
-The easy way is to let a scraper save the videos right next to your games. Clip Maker then finds them by itself. Both programs run on your Windows PC, not on the console.
+1. Put the console's card in your PC.
+2. Scrape the videos onto the card with a scraper such as [Skraper](https://www.skraper.net) (free), into `media\videos` inside the games folder.
+3. Open [Windows Clip Maker](windows-tools), choose that same games folder and press **Make clips**.
 
-1. Make a free account at [ScreenScraper](https://www.screenscraper.fr). The videos come from there.
-2. Put the console's card in the PC, or connect the console as a USB drive.
-3. Get [Skraper](https://www.skraper.net), a free program by other people. Sign in with your ScreenScraper account and choose **Generic Emulation**.
-4. Add a system with **+** and set its folder to the one on the card, for example `E:\Game Boy Advance`.
-5. In the media settings, add **Video** and set its folder to `%ROMROOTFOLDER%\media\videos`. Press Play and let it finish.
-6. Open **[Windows Clip Maker](windows-tools)** and choose that same games folder. **Leave the videos folder empty** and press **Make clips**.
-7. Eject the card safely and restart the console. Rest on a game and its clip plays.
+Leave the videos folder empty: Clip Maker finds the videos by itself.
 
-Do steps 4 to 6 for each system. Afterwards you can delete the videos in `media\videos`: the console only needs the clips, in the folder `previews`.
+<details>
+<summary>If you get stuck with Skraper</summary>
 
-You can also use your own videos. Give each one the same name as its game, for example `My Game.gba` and `My Game.mp4`, and choose their folder in Clip Maker.
+- **It asks for an account:** make a free one at [ScreenScraper](https://www.screenscraper.fr).
+- **It asks for a system:** choose **Generic Emulation**, press **+** and pick the games folder on the card.
+- **No videos on the card:** add **Video** in the media settings, with the folder `%ROMROOTFOLDER%\media\videos`.
+
+</details>
 
 ## Windows tools
 
