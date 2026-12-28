@@ -6,7 +6,20 @@ Compared with DrUm78's FunKey-OS 2.3.0, which all of this is built on. Without t
 - "FunKey S" or "RG Nano" beside a point means it is only for that console. Everything else is for both.
 - What ran on which console stands under [Tested on](#tested-on).
 
-**On this page:** [System Patches](#system-patches) · [Kernel, FunKey S](#kernel-of-the-funkey-s) · [Kernel, RG Nano](#kernel-of-the-rg-nano) · [Menu](#menu-and-themes) · [Battery](#battery) · [Sound and music](#sound-and-music) · [Performance Mode](#performance-mode) · [Button Profiles](#button-profiles) · [Home wheel and systems](#home-wheel-and-new-systems) · [Apps](#apps) · [Ports](#ports) · [Free games](#free-games) · [Other people's packages](#other-peoples-packages) · [Tested on](#tested-on)
+**On this page:** [Files of 28 December](#the-files-of-28-december) · [System Patches](#system-patches) · [Kernel, FunKey S](#kernel-of-the-funkey-s) · [Kernel, RG Nano](#kernel-of-the-rg-nano) · [Menu](#menu-and-themes) · [Battery](#battery) · [Sound and music](#sound-and-music) · [Performance Mode](#performance-mode) · [Button Profiles](#button-profiles) · [Home wheel and systems](#home-wheel-and-new-systems) · [Apps](#apps) · [Ports](#ports) · [Free games](#free-games) · [Other people's packages](#other-peoples-packages) · [Tested on](#tested-on)
+
+---
+
+## The files of 28 December
+
+The 2.4 downloads were exchanged for newer ones on 28 December 2026. Names and links are the same. Four things are different:
+
+- **B goes back at the first press,** in every list of the menu.
+- **Music at full volume from the first start,** in the emulators too, with the game's own sound at 20% while it plays. Where that works is under [Sound and music](#sound-and-music).
+- **Nazi Zombies has an aim help setting:** AIM ASSIST on the pause page, with OFF, LOW, MEDIUM or HIGH. MEDIUM is on at first.
+- **Quake III Arena can switch the red outline around enemies on or off,** on the pause page.
+
+To see which files you have, open **About Calypso OS** and read the date in the first line.
 
 ---
 
@@ -22,7 +35,7 @@ One app that puts our system fixes on the console. It has an **easy toggle**, ON
 | **Menu helper** | Every click sound in the menu left a dead process behind. After about 825 clicks nothing would start any more. | Clears them away at once, and isn't passed on to games. | Games keep starting, however long the console is on. |
 | **Favorites Sync** | There was no tab for favorites on the home wheel. | Brings the favorites of all lists together in the new Favorites tab. | Pick a game with Y and it's in the tab. |
 | **Music Everywhere** | You couldn't play your own songs in a game. | Adds the music player to the emulators. | A MUSIC page in the Menu key's menu. |
-| **One music setting** | Every game had its own on, off and volume. | All games share one. | Set it once. The first time, it is on in our ports and off in the emulators. After that it stays where you put it. |
+| **One music setting** | Every game had its own on, off and volume. | All games share one. | Set it once and it stays where you put it. It is on from the first start. |
 | **Battery Style** | See [Battery](#battery). | Installs and updates it. | A clear battery with time left. |
 | **Performance Mode** | See [Performance Mode](#performance-mode). | Installs it. | Choose the speed. |
 | **Menu program** | See [Menu](#menu-and-themes). | Installs our version of the menu. | All menu fixes below. |
@@ -147,7 +160,8 @@ The menu is RetroFE. Our changes to it are GPL-3.0 like the original.
 
 ## Sound and music
 
-- **Music Everywhere:** MP3, OGG or FLAC songs in the emulators and in our ports. Two free songs by Jason Shaw are on the card, and your own go beside them. The first time, music is on in our ports and off in the emulators. After that it stays where you put it. Shuffle goes on from game to game, so you don't always hear the same song first. Long song names slide past.
+- **Music Everywhere:** MP3, OGG or FLAC songs in the emulators and in our ports. Two free songs by Jason Shaw are on the card, and your own go beside them. Music is on from the first start, at full volume, and it stays where you put it. Shuffle goes on from game to game, so you don't always hear the same song first. Long song names slide past.
+- **The game's own sound** is turned down to 20% while your music plays, in the emulators and in Blood, Dark Forces, Half-Life, Nazi Zombies and Quake III. Switch the music off and it's back at its full level. A volume you set yourself in one of these games stays. The other ports keep their own sound level.
 - **SHOW FPS** in our ports, on the ADVANCED page: the pictures a second in white letters with a black edge, top left. Off until you switch it on.
 - **Speaker level and bass:** see [System Patches](#system-patches).
 
@@ -239,12 +253,12 @@ What all our ports share: made for the 240x240 screen, a menu on the Menu key wi
 | Port | Pictures a second | What we made |
 |---|---|---|
 | **Half-Life** | 33 to 66 | Fast drawing, and every menu page fits the screen. |
-| **Quake III Arena** | 36 on average in a test match of the computer players | Our own drawing code for this processor. Moving sky, mirrors, menus for these buttons, saving in every mode, and matches against computer players. |
+| **Quake III Arena** | 36 on average in a test match of the computer players | Our own drawing code for this processor. Moving sky, mirrors, menus for these buttons, saving in every mode, and matches against computer players. The red outline around enemies can be switched on or off. |
 | **Quake II** | not measured | Buttons and menus made for this console. Needs only 23 to 27 MB of memory. The free demo works too. |
 | **Blood** | 30 to 40 | Classic or Revamped, chosen with L and R in the main menu. The 184 pictures of Revamped are painted for this port, not taken from the game. |
 | **Dark Forces** | about 41 | Fast smooth lighting, colors Classic, Modern or Modern+, menus and display redrawn for the small screen. |
 | **Caesar III** | 28 to 30 | Every window made new for 240x240. Four zoom steps. Saves by itself every January. Plays the game's own films. |
-| **Nazi Zombies: Portable** | 24 to 57 FunKey S, 41 to 58 RG Nano | Ready to play, with 20 maps. **EASY** is on at first: weaker and slower zombies, and one more hit before you go down. NORMAL, HARD and NIGHTMARE are there too. Four ready-made button layouts. New drawing of walls, models, light, sky and fog in 16-bit color for 240x240, and sharper guns, hands and zombies. A free fan-made game by the NZ:P Team, not connected with Activision or Treyarch. |
+| **Nazi Zombies: Portable** | 24 to 57 FunKey S, 41 to 58 RG Nano | Ready to play, with 20 maps. **EASY** is on at first: weaker and slower zombies, and one more hit before you go down. NORMAL, HARD and NIGHTMARE are there too. Aim help (AIM ASSIST): OFF, LOW, MEDIUM or HIGH, MEDIUM at first. Four ready-made button layouts. New drawing of walls, models, light, sky and fog in 16-bit color for 240x240, and sharper guns, hands and zombies. A free fan-made game by the NZ:P Team, not connected with Activision or Treyarch. |
 | **Battlegrounds 3** | 45 to 55 FunKey S, 46 to 59 RG Nano | Native port, needs under 8 MB. Hidden ground isn't drawn. |
 | **BlockOut II** | not measured | Native port with its own drawing, sound and menu. |
 | **OpenTyrian** | not measured | Native port with the Menu key's menu. Needs the files of Tyrian 2.1. |
@@ -283,11 +297,13 @@ Our goal: a package made for DrUm78's FunKey-OS runs here without any change.
 | What | FunKey S | RG Nano |
 |---|---|---|
 | **Kernel 6** | Passed the full test on a real console | Passed a shorter one on a real console |
-| **The switches of Kernel 6 and System Patches** | Passed on a real console with version 2.1, off and on again; with 2.4 in the emulator | Passed in the emulator |
-| **The 2.4 image** | Started from a real card, no errors in its logs | Started from a real card |
+| **The switches of Kernel 6 and System Patches** | Passed on a real console with version 2.1, off and on again; with the files of 28 December in the emulator | Passed in the emulator with the files of 28 December |
+| **The 2.4 image of 28 December** | Passed in the emulator, not yet started from a real card | Passed in the emulator, not yet started from a real card |
+| **B at the first press** | Passed on real consoles | Passed on a real console |
 
 - **Not checked by hand for Kernel 6:** a person going through picture, sound, every button, the lid and charging, and one more short run.
 - **Not watched yet:** the battery's time left in 2.4 through a whole play session, from full to empty.
-- **Free memory with 2.4,** read at the home menu of a real FunKey S two minutes after its start: 43.7 to 44.4 MB. The 41.8 MB above come from the same console with another card.
+- **Quake III's outline switch** passed on a real FunKey S: switched off, it stays off when the game is started again. That was the game installed by itself, not the finished image.
+- **Free memory with the 2.4 files of 27 December,** read at the home menu of a real FunKey S two minutes after its start: 43.7 to 44.4 MB. The 41.8 MB above come from the same console with another card.
 - **Only in the emulator:** the helper that restarts a console frozen above 1008 MHz, and the start from Libretro for WonderSwan, Neo Geo Pocket, Channel F, MS-DOS, Nintendo DS and Java phone games. Pokémon Mini was checked on a console.
 

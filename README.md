@@ -155,12 +155,14 @@ Get the file for **your** console from the [releases page](https://github.com/Ca
 
 *The file names, the release's tag and the About screen still say "beta 2.4". It's the same version.*
 
+**Downloaded 2.4 before?** These files are newer, from 28 December, under the same names. The first line of **About Calypso OS** on the console shows the date, and the checksums below tell the zips apart. [What the new files bring](CHANGELOG.md#the-files-of-28-december). There is no update file: save your games to a PC and write the card again.
+
 To check your download, compare its SHA-256 (in Windows: `certutil -hashfile "the file" SHA256`):
 
 ```
-FunKey S   54c6e588880dad99dde295d7aa02a9864b7e9b2fc76ade22f532c7409102528e
-RG Nano    6186eaae24c4296cb41a67bcb473302610200bc3b99b9049159c0f8b2f901276
-source     397fe5854cf427d2f88f110522fdc2afe348d1d9680f2cc36e5f00c3db7dba68
+FunKey S   5f12f4179be7f990478e7710c46b9260f993236fb8c8600507c2bae7d1f9b09d
+RG Nano    848b0090bdd7506753a3eadfdeef87673841fbadb2224b8a60402863344e1679
+source     4c0782ab6e6be6090f09a231d1c0e5787b56ac50729fb7cb12863cd065c0b6f1
 Clip Maker bcf2ecca26d8be290aa59f34f6e90b9ed204a1b2dcb194b7f1b7955e3efd2710
 ```
 
@@ -206,7 +208,7 @@ These ports are not on the card image. Each has its own page with a small add-on
 
 ## Music Everywhere
 
-Two free country songs by Jason Shaw ([Audionautix.com](https://audionautix.com)) are on the card: *Back To The Woods* and *Tennessee Hayride*, both [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). For your own, put `.mp3`, `.ogg` or `.flac` files in the **Music** folder at the top of the card. In a game press the Menu key and open MUSIC. It works in the emulators that use picoarch and in our own ports. The first time, music is on in our ports and off in the emulators. After that it stays where you put it, and the volumes are the same in every game.
+Two free country songs by Jason Shaw ([Audionautix.com](https://audionautix.com)) are on the card: *Back To The Woods* and *Tennessee Hayride*, both [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). For your own, put `.mp3`, `.ogg` or `.flac` files in the **Music** folder at the top of the card. In a game press the Menu key and open MUSIC. It works in the emulators that use picoarch and in our own ports. Music is on from the first start, in the emulators and in our ports, at full volume. The game's own sound is turned down to 20% while it plays, in the emulators and in Blood, Dark Forces, Half-Life, Nazi Zombies and Quake III. The other ports keep their own sound level. Change both volumes on the same page, or switch the music off and the games get their full sound back. It stays where you put it.
 
 ## Sound
 
@@ -269,13 +271,14 @@ How to read these numbers:
 
 ## Tested on
 
-Calypso OS 2.4 has started from a real card on both consoles. This is exactly how far each part has been tested:
+This is exactly how far each part has been tested:
 
 | | FunKey S | RG Nano |
 |---|---|---|
 | **Kernel 6** | the full test, on a real console | a shorter one, about 60% of it, on a real console |
-| **The 2.4 image** | started from a real card, no errors in its logs | started from a real card |
-| **The two toggles, off and on again** | on a real console with version 2.1, and in the emulator with 2.4 | in the emulator |
+| **The 2.4 image of 28 December** | in the emulator, not yet from a real card | in the emulator, not yet from a real card |
+| **B at the first press** | on real consoles | on a real console |
+| **The two toggles, off and on again** | on a real console with version 2.1, and in the emulator with these files | in the emulator, with these files |
 | **56 packages by others** | on a real console, each started and tried, not played through | not run |
 | **1152 MHz** | about 5 minutes | about 52 minutes |
 

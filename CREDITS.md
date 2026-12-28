@@ -90,7 +90,7 @@ The new pictures of Blood Revamped are painted for this port. Blood and all othe
 
 A free fan-made game by the NZ:P Team. **It isn't connected with, or approved by, Activision or Treyarch.** The names of the team are in the game under CREDITS.
 
-- **Source code:** `nzp-funkey-src_43.tgz` in the source folder of the release. It holds the changed engine and the game code.
+- **Source code:** `nzp-funkey-src_44.tgz` in the source folder of the release. It holds the changed engine and the game code.
 - **Changed by us:** the drawing, sound, buttons and menu for these consoles. The skins of guns, hands and zombies were redrawn at double size from the team's originals with [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) (BSD-3-Clause) and changed further, under the same CC BY-SA 4.0. Three sounds (knife hit, wind, water) are new and CC0.
 - **Other artists in the game's files,** from the team's list:
   - [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/): Zander Noriega, "Dragged Through Hellfire Abomination"; Soundholder, "chainsaw gas big engine start high rpms mono" (edited); N3b, "Seamless Metal Door Texture"
