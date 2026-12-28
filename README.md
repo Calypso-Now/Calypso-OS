@@ -144,8 +144,6 @@ The full list, with what was wrong and what you notice, is in [CHANGELOG.md](CHA
 
 ## Download and install
 
-*The pages of the three add-on games aren't up yet.*
-
 Get the file for **your** console from the [releases page](https://github.com/Calypso-Now/Calypso-OS/releases):
 
 | File | For | Size |
