@@ -184,6 +184,7 @@ Clip Maker bcf2ecca26d8be290aa59f34f6e90b9ed204a1b2dcb194b7f1b7955e3efd2710
 No bought games, no system files (BIOS) and no DraStic are inside.
 
 - Copy your games into the folder of their system on the card.
+- **Want clips that play in the lists for them too?** A scraper and our Windows Clip Maker do it, a whole folder at once: [the steps](#clips-for-your-own-games).
 - Ports that need the files of the bought game: `GAME FILES.txt` in PORTS and in Native games on the card says which files and where.
 - System files: `SYSTEM FILES.txt` on the card.
 - Nintendo DS: bring your own copy of DraStic. The DS tab says how.
@@ -217,13 +218,29 @@ Two free country songs by Jason Shaw ([Audionautix.com](https://audionautix.com)
 
 ## Preview clips
 
-Short clips play in the game lists. Every included game and port has a picture and a clip. We recorded the clips ourselves, from the games as they run. For your own games, make clips with the Windows Clip Maker below.
+Short clips play in the game lists. Every included game and port has a picture and a clip. We recorded the clips ourselves, from the games as they run. For your own games, you can make them yourself:
+
+### Clips for your own games
+
+The easy way is to let a scraper save the videos right next to your games. Clip Maker then finds them by itself. Both programs run on your Windows PC, not on the console.
+
+1. Make a free account at [ScreenScraper](https://www.screenscraper.fr). The videos come from there.
+2. Put the console's card in the PC, or connect the console as a USB drive.
+3. Get [Skraper](https://www.skraper.net), a free program by other people. Sign in with your ScreenScraper account and choose **Generic Emulation**.
+4. Add a system with **+** and set its folder to the one on the card, for example `E:\Game Boy Advance`.
+5. In the media settings, add **Video** and set its folder to `%ROMROOTFOLDER%\media\videos`. Press Play and let it finish.
+6. Open **[Windows Clip Maker](windows-tools)** and choose that same games folder. **Leave the videos folder empty** and press **Make clips**.
+7. Eject the card safely and restart the console. Rest on a game and its clip plays.
+
+Do steps 4 to 6 for each system. Afterwards you can delete the videos in `media\videos`: the console only needs the clips, in the folder `previews`.
+
+You can also use your own videos. Give each one the same name as its game, for example `My Game.gba` and `My Game.mp4`, and choose their folder in Clip Maker.
 
 ## Windows tools
 
 Free to use, for your PC:
 
-- **Windows Clip Maker**, in the folder [windows-tools](windows-tools) and with every release, turns your own game videos into clips for the game lists (130x130, about 6 seconds), a whole folder at once. It needs `ffmpeg.exe`, which is not included, and it doesn't download any videos.
+- **Windows Clip Maker**, in the folder [windows-tools](windows-tools) and with every release, turns your own game videos into clips for the game lists (130x130, about 6 seconds), a whole folder at once. It needs `ffmpeg.exe`, which is not included, and it doesn't download any videos: [how to get them with a scraper](#clips-for-your-own-games).
 - **Warcraft II data maker** converts your own Warcraft II for the port. It is on the [Warcraft II page](https://github.com/Calypso-Now/warcraft2-funkey).
 
 They aren't signed, so Windows may warn you.
