@@ -129,22 +129,24 @@ The full list, with what was wrong and what you notice, is in [CHANGELOG.md](CHA
 
 ## Download and install
 
-*The downloads and the pages of the three add-on games aren't up yet. They come with the release.*
+*The pages of the three add-on games aren't up yet.*
 
 Get the file for **your** console from the [releases page](https://github.com/Calypso-Now/Calypso-OS/releases):
 
 | File | For | Size |
 |---|---|---|
-| `Calypso-OS-beta-2.4-FunKey-S.zip` | only the FunKey S | follows with the final file |
-| `Calypso-OS-beta-2.4-RG-Nano.zip` | only the RG Nano | follows with the final file |
+| `Calypso-OS-beta-2.4-FunKey-S.zip` | only the FunKey S | 768 MB |
+| `Calypso-OS-beta-2.4-RG-Nano.zip` | only the RG Nano | 747 MB |
 | `Windows-Clip-Maker-1.1.zip` | makes clips for the game lists, on a Windows PC | 27 KB |
-| `Calypso-OS-beta-2.4-source.zip` | the source code of the open parts | follows with the final file |
+| `Calypso-OS-beta-2.4-source.zip` | the source code of the open parts, and files to relink three of our apps | 76 MB |
 
 To check your download, compare its SHA-256 (in Windows: `certutil -hashfile "the file" SHA256`):
 
 ```
-FunKey S   follows with the final file
-RG Nano    follows with the final file
+FunKey S   54c6e588880dad99dde295d7aa02a9864b7e9b2fc76ade22f532c7409102528e
+RG Nano    6186eaae24c4296cb41a67bcb473302610200bc3b99b9049159c0f8b2f901276
+source     397fe5854cf427d2f88f110522fdc2afe348d1d9680f2cc36e5f00c3db7dba68
+Clip Maker bcf2ecca26d8be290aa59f34f6e90b9ed204a1b2dcb194b7f1b7955e3efd2710
 ```
 
 1. Use a **spare** card of 8 GB or more. Writing erases it. Keep your present card as it is, so you can always go back.
@@ -253,7 +255,7 @@ How to read these numbers:
 ## Not finished yet
 
 - **On the RG Nano** the switches of System Patches and Kernel 6 have only run in the emulator.
-- **Beta 2.4** has only started in the emulator so far. Beta 2.2 ran from a real card on a FunKey S and an RG Nano. The switches passed on a real FunKey S with beta 2.1, off and on.
+- **Beta 2.4** has started from a real card on an RG Nano. The FunKey S image has only started in the emulator so far. Beta 2.2 ran from a real card on a FunKey S and an RG Nano. The switches passed on a real FunKey S with beta 2.1, off and on.
 - More in [CHANGELOG.md](CHANGELOG.md#being-worked-on).
 
 ## Name and branding
@@ -265,7 +267,7 @@ The name "Calypso OS" and its logo are not covered by the software licences. If 
 Every part keeps its own licence, see [CREDITS.md](CREDITS.md).
 
 - **Open parts:** the kernel, the menu, the emulators, the ports and everything else built on open code stay open. Their source code belongs to every release: `Calypso-OS-beta-2.4-source.zip`, and the kernel is also in the folder [kernel](kernel/BUILD.md). You may use, change and pass on these parts under their own licences.
-- **Our own apps,** such as System Patches, Performance Mode, Battery Style and Windows Clip Maker: copyright Calypso-Now, all rights reserved. Everybody may download and use them for free. **They may not be sold,** alone or as part of something else, such as a console or a memory card sold with them on. Please don't copy, change or republish them or their code. The [full list](CREDITS.md#our-own-apps) is in the credits.
+- **Our own apps,** such as System Patches, Performance Mode, Battery Style and Windows Clip Maker: copyright Calypso-Now, all rights reserved. Everybody may download and use them for free. **They may not be sold,** alone or as part of something else, such as a console or a memory card sold with them on. Please don't copy, change or republish them or their code. **One exception:** apps that contain a library under the LGPL, which are Timer, Screen Recorder and Kernel 6 with the GNU C Library. You may modify those apps for your own use and reverse engineer them to debug such changes. The files for it are in the source zip. The [full list](CREDITS.md#our-own-apps) is in the credits.
 - **So nobody may sell the finished images,** or a console or card with them on: they hold our own apps, and also other parts that may not be sold, such as Half-Life's game code, Blood and Nazi Zombies. This says nothing against the open parts on their own: the GPL allows selling those, with their source.
 - Please share the link to this page instead of the image files.
 

@@ -295,7 +295,7 @@ Our goal: a package made for DrUm78's FunKey-OS runs here without any change.
 |---|---|---|
 | **The switches of Kernel 6 and System Patches** | Both passed on a FunKey S. On the RG Nano only in the emulator. | Off and on again on a real RG Nano. |
 | **Kernel 6** | Passed on a FunKey S and an RG Nano. | One more short run and the check by hand. |
-| **The final images** | Beta 2.2 ran from a real card on both consoles. Beta 2.4 has only started in the emulator. | Beta 2.4 started from a real card on both consoles. |
+| **The final images** | Beta 2.2 ran from a real card on both consoles. Beta 2.4 has started from a real card on an RG Nano, the FunKey S image only in the emulator. | Beta 2.4 started from a real card on a FunKey S too. |
 
 ## Tried and left out
 

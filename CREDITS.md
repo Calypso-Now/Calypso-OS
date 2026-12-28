@@ -11,14 +11,19 @@ Thank you to everyone here. Every part belongs to its makers and keeps its own l
 | [RetroFE](https://github.com/FunKey-Project/RetroFE), the menu | the RetroFE team and the FunKey project, our changes | GPL-3.0 |
 | Theme RetroRoomCovers | r3n0 | see the theme |
 | ALSA library (small change for the sound) | the ALSA project | LGPL-2.1 or later |
-| LZ4 | Yann Collet | BSD |
+| [LZ4](https://github.com/lz4/lz4), inside our Screen Recorder | Yann Collet | BSD 2-Clause |
 | Maths functions used in ports | musl | MIT |
+| [GNU C Library](https://www.gnu.org/software/libc/), inside Timer, Screen Recorder and Kernel 6 | the GNU project | LGPL-2.1 or later |
 | Our own apps: System Patches, Battery Style, Performance Mode, Home Wheel Manager, Button Profiles, Kernel 6 switch, Screen Recorder, Speaker Test, Timer, Install Free Games, About Calypso OS, Favorites Sync, and the zombie wallpapers | [Calypso-Now](https://github.com/Calypso-Now) | all rights reserved, [free to use](#our-own-apps) |
 | Our parts that run inside open programs: music and FPS counter in games, menu helper, GMenu2X helper, bass filter, starters for the Libretro tab, button swap in the FunKey project's fkgpiod | Calypso-Now, the FunKey project | open, with the licence of the program they belong to, source in the release |
 
 ### Our own apps
 
-Copyright Calypso-Now, all rights reserved. **Everybody may download and use these programs for free.** **They may not be sold,** alone or as part of something else, such as a console or a memory card sold with them on. Please don't copy, change or republish them or their code. Free parts by others inside them, such as fonts and LZ4, keep their own licences. This doesn't limit any right you have to the open parts of the system.
+Copyright Calypso-Now, all rights reserved. **Everybody may download and use these programs for free.** **They may not be sold,** alone or as part of something else, such as a console or a memory card sold with them on. Please don't copy, change or republish them or their code.
+
+**One exception:** apps that contain a library under the LGPL, which are Timer, Screen Recorder and Kernel 6 with the GNU C Library. You may modify those apps for your own use and reverse engineer them to debug such changes. The files for it are in `Calypso-OS-beta-2.4-source.zip`.
+
+Free parts by others inside them, such as fonts and LZ4, keep their own licences. This doesn't limit any right you have to the open parts of the system.
 
 ## Emulators
 
@@ -47,7 +52,7 @@ Copyright Calypso-Now, all rights reserved. **Everybody may download and use the
 | Clock | written new for this system | see its licence file |
 | Unarchiver | its authors, changed by us | see its licence file |
 | Input Tester | Nebuleon Fumika, changed by us | GPL-2.0 or later |
-| Used inside our apps | stb_image, libpng, zlib, the Independent JPEG Group's software, minimp3, stb_vorbis, dr_flac, the font Open Sans | each its own free licence |
+| Used inside our apps | [stb](https://github.com/nothings/stb) by Sean Barrett (MIT, in Kernel 6 and Button Profiles, among others), libpng, zlib, the Independent JPEG Group's software, minimp3, dr_flac, the font Open Sans | each its own free licence |
 
 This software is based in part on the work of the Independent JPEG Group.
 
