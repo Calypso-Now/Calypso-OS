@@ -19,9 +19,8 @@ One app that puts our system fixes on the console. It has an **easy toggle**, ON
 | **Speaker sound (FunKey S)** | Full volume can ask more of the speaker than the 0.3 W it is rated for. | Sets the top level about 2.3 dB lower and cuts bass under 300 Hz, which the speaker can't play anyway. | Safer full volume that is still loud. |
 | **Speaker sound (RG Nano)** | | Top level one small step (1.16 dB) lower. | Hardly anything. |
 | **Sound put back** | Leaving a Game Boy Advance game the quick way could leave the sound settings moved away. | Puts them back. | Sound stays right in the next game. |
-| **Sound for programs with their own sound library (FunKey S)** | Our bass cut made some programs, such as EasyRPG, silent. | Those programs get plain sound at a safe level. | They have sound again. |
 | **Menu helper** | Every click sound in the menu left a dead process behind. After about 825 clicks nothing would start any more. | Clears them away at once, and isn't passed on to games. | Games keep starting, however long the console is on. |
-| **Favorites Sync** | A new favorite didn't always reach the Favorites tab. | Keeps the list and the tab the same. | The star and the tab show at once what you picked. |
+| **Favorites Sync** | There was no tab for favorites on the home wheel. | Brings the favorites of all lists together in the new Favorites tab. | Pick a game with Y and it's in the tab. |
 | **Music Everywhere** | You couldn't play your own songs in a game. | Adds the music player to the emulators. | A MUSIC page in the Menu key's menu. |
 | **One music setting** | Every game had its own on, off and volume. | All games share one. | Set it once. The first time, it is on in our ports and off in the emulators. After that it stays where you put it. |
 | **Battery Style** | See [Battery](#battery). | Installs and updates it. | A clear battery with time left. |
@@ -29,16 +28,16 @@ One app that puts our system fixes on the console. It has an **easy toggle**, ON
 | **Menu program** | See [Menu](#menu-and-themes). | Installs our version of the menu. | All menu fixes below. |
 | **DS speed** | Nintendo DS games are too slow at 1008 MHz. | Runs at 1152 MHz only while a DS game is open, at the console's own voltage, then goes back. | DS games run smoother. `ds_1152=off` switches it off. |
 | **Video Previews** | Lists only showed a still picture. | Lets short clips play in the lists. | Rest on a game and it plays. |
-| **Menu picture fixes** | Small drawing faults around the home wheel. | Draws the wallpaper and wheel cleanly. | No leftover lines. |
+| **Home wheel** | | Draws the wheel again when an app closes. | A clean picture when you come back. |
 | **Clean Sound** (off, you can switch it on) | Left and right are added at full strength into one speaker, so loud stereo can crackle. | Mixes half of each. | Cleaner, but quieter. |
 
-Tested: the version before the switch put on 13 parts with 0 errors on a real FunKey S. The version with the switch passed on a real FunKey S too, off and on again.
+Tested on a real FunKey S, off and on again.
 
 ---
 
 ## Kernel of the FunKey S
 
-This is "kernel 6", our sixth build. The app **Kernel 6** switches it on and off. That passed on a real FunKey S, with two restarts. OFF puts DrUm78's own kernel back. The power-on picture stays. Then turn the console off and on.
+The app **Kernel 6** switches our kernel on and off. That passed on a real FunKey S, with two restarts. OFF puts DrUm78's own kernel back. The power-on picture stays. Then turn the console off and on.
 
 The kernel is the heart of the system: it runs the screen, sound, memory and card. Ours is DrUm78's Linux 4.14.14 with our changes. **Clock, voltage, charging and the hardware description are DrUm78's, unchanged.**
 
@@ -79,18 +78,16 @@ Not every game gains that much. Halo and Nazi Zombies needed 1 to 2% less work f
 ### How it was tested
 
 - 115 programs and 30 more games of 14 systems, and the system never crashed. Two of the 30 games closed by themselves once; started again, both ran
-- One freeze in all this time, caused by a measuring tool of ours. It isn't in the release
 - 80 starts of two big games, a 30 minute game, 30 minutes of doing nothing
 - 1.1 GB written and 1.3 GB read while memory was short, not one wrong byte
 - 7 restarts, back in 27 to 41 seconds
 - On a FunKey S: 56 packages by others and all our apps, all passed
-- A fix for the microphone came last and is in the start script of both consoles
 
 ---
 
 ## Kernel of the RG Nano
 
-The same kernel 6, built for the RG Nano, with the same gains: only changed pictures are sent, about 3.1 MB more memory is free, and the same faults are fixed. It has the same app Kernel 6 to switch it on and off.
+The same kernel, built for the RG Nano, with the same gains: only changed pictures are sent, about 3.1 MB more memory is free, and the same faults are fixed. It has the same app Kernel 6 to switch it on and off.
 
 - **Passed on a real RG Nano**, with 3 restarts. Our heaviest test game, Halo, needed 2.9% less time for each picture.
 - That was a shorter test than on the FunKey S, about 60% of it: the parts that depend on the RG Nano's own hardware, and a sample of the rest.
@@ -105,19 +102,16 @@ The menu is RetroFE. Our changes to it are GPL-3.0 like the original.
 ### Fixed
 - **Games stopped starting after a while.** The menu left files open with every game start until there were none left to open. Now the number stays the same (emulator: 201 starts and 2,000 moves).
 - **B needed several presses in MAME and Final Burn Alpha.** The menu read 17,638 lines each time a list opened. Now B goes back at once.
-- **Favorites** are saved on the card. In a list, **Y** adds a game and **X** takes it out.
-- **The battery picture** is checked every 8 seconds, so it no longer shows an old state.
-- **WonderSwan** no longer lists a folder as if it were a game.
-- **Switching off** asks the running game to end first and then closes the card properly, so nothing is left half written. It takes under a second.
-- **No more stray letters** on a black screen for a moment between the menu and a game.
+- **Switching off could leave the card not closed properly,** because it was taken away while programs still ran. Now the running game is asked to end first and then the card is closed, so nothing is left half written. It takes under a second.
 
 ### New
+- **A Favorites tab** on the home wheel. In a list, **Y** adds a game and **X** takes it out.
 - **Theme Custom with eight rooms:** Storm, Zombie Bunker, Zombie Theater, Zombie Round 10, Mystery Box, Perk Machines, Teleporter and Neon Arcade. Menu key, SET THEME, Custom, then A.
 - **Your own rooms:** put them in the folder `Custom Themes`.
 - **Posters** on the wall, on or off for all rooms.
 - **Preview clips** in the lists. Every included game and port has one. We recorded them ourselves, from the games as they run. A clip takes about 8% of the processor while it plays, only in the menu.
 - **Sorted tabs:** the Dooms, Wolfenstein 3D and the Quake games are together in Native games, the other ports in PORTS, and Libretro holds only emulators.
-- **New tabs:** Favorites, PORTS, Nintendo 64, Applications, Music and Video, with new pictures.
+- **New tabs:** PORTS, Nintendo 64, Applications, Music and Video, with new pictures.
 - **A picture for everything:** every game, port and app has its own.
 - **Own start picture.**
 - **Battery always easy to see:** bright, on a black bar with a line in the room's color, the same on the home wheel and inside every list. It is also clearer in the themes Classic, Flat, Superlopez, EmuStation, Daijismol and GameBoy.
@@ -131,10 +125,9 @@ The menu is RetroFE. Our changes to it are GPL-3.0 like the original.
 | Tools | Commander ++, Explorer, Unarchiver, ST-SDL, Performance Mode, Home Wheel Manager, Button Profiles, Input Tester, Speaker Test |
 | Settings | System Patches, Kernel 6, Battery Style, Clock, Skin, Wallpaper, GMenu2X, Power Off, Reboot |
 
-- **Emulators are under emulators.** About 20 of them were mixed in with the games.
+- **Emulators are under emulators,** apart from the games.
 - **Icons fit.** Before, a larger icon showed only its upper left corner, or nothing.
 - **Four zombie wallpapers,** drawn by us: Zombie Bunker (on at first), Zombie Theater, Zombie Round 10 and Zombie Perks. A dark band behind the tab names keeps them readable. A wallpaper you chose yourself stays.
-- One Power Off and one Reboot instead of two each.
 - No package is changed for this.
 
 ---
@@ -144,7 +137,7 @@ The menu is RetroFE. Our changes to it are GPL-3.0 like the original.
 **Battery Style** draws the battery in the menu.
 
 - Shows the **play time left**, or percent if you like that better.
-- **The time only counts down while you play.** In our older versions it could climb after a start or after unplugging. It keeps its place through the lid and a restart.
+- **The time only counts down while you play.** It keeps its place through the lid and a restart.
 - **Made for older batteries too:** it learns when a battery is weaker than new.
 - The bolt only shows when the cable is really charging, and doesn't flicker.
 - Each console has its own battery size set.
@@ -190,9 +183,9 @@ A new app: choose your own buttons, for every game and emulator, without changin
 
 ## Home wheel and new systems
 
-**Home Wheel Manager** puts tabs on the home wheel and takes them off, and lets you add your own sections. Its list opens in 9.8 seconds instead of 17.9 in our own older version.
+**Home Wheel Manager** puts tabs on the home wheel and takes them off, and lets you add your own sections.
 
-**Every emulator can also be started from Libretro** when its tab is off. That was broken for Pokémon Mini, WonderSwan, Neo Geo Pocket, Channel F, MS-DOS, Nintendo DS and Java phone games, and is fixed. 
+**Every emulator can also be started from Libretro** when its tab is off.
 
 | System | What we did |
 |---|---|
@@ -203,7 +196,7 @@ A new app: choose your own buttons, for every game and emulator, without changin
 | Java phone games | phoneME, with its own tab. |
 | EasyRPG | New. With the free replacement picture set, so many games run without extra files. |
 | ScummVM | New tab for the ScummVM of the system. |
-| ZX Spectrum | New, with Fuse. We fixed a joystick that did nothing. |
+| ZX Spectrum | New, with Fuse. |
 | PC-FX | New. Needs its own system file. Speed not known yet. |
 | Vectrex | Rebuilt for the console. |
 | Arduboy, Atari 2600, Atari 7800, BennuGD, Channel F, Dreamcast VMU, Game & Watch, LowRes NX, Mega Duck, MS-DOS, Odyssey 2, Supervision, WASM-4 | Added, each with a tab you can switch on. |
@@ -227,7 +220,7 @@ These tabs are off at first, to keep the wheel short: Arduboy, Atari 2600, Atari
 | Timer | new | cook timer, stopwatch and clock |
 | Install Free Games | new | takes the place of DrUm78's Freewares app. It brings only games whose makers allow passing them on in writing, with pictures and clips |
 | About Calypso OS | new | changes, credits and licences on the console |
-| Input Tester | fixed | the old file couldn't start; rebuilt |
+| Input Tester | new | shows every button you press. Built for this system |
 | Commander ++ | better | DrUm78's Commander, smaller, with a dark look (START changes it), help pages, and it can edit text files |
 | Unarchiver | fixed | opened only zip and plain tar. Now also tar.gz, tgz and single gz files. Pick the file in a file manager to open it |
 | Clock | fixed | kept the whole processor busy while open, which costs battery. Now it sleeps until you press a button |
@@ -239,22 +232,19 @@ These tabs are off at first, to keep the wheel short: Arduboy, Atari 2600, Atari
 
 What all our ports share: made for the 240x240 screen, a menu on the Menu key with volume, brightness and exit, your own music, and saving when the lid closes or the console switches off in most of them.
 
-**Fixes that helped several ports**
-- The consoles' own maths library gives wrong results in places (sine and cosine of larger numbers, rounding, powers). Ports that were touched by it bring their own correct maths.
-- A sound timer nobody needed took 4.7% of the processor. It is gone from the ports rebuilt since we found it.
-- Some games stood still for ever while closing. That is fixed or caught in the ports rebuilt since.
+**A fault of the system that our ports go around:** the consoles' own maths library gives wrong results in places (sine and cosine of larger numbers, rounding, powers). Ports that need it bring their own correct maths. The library itself is unchanged.
 
 "Pictures a second" are from tests at 1008 MHz.
 
-| Port | Pictures a second | Fixes and changes |
+| Port | Pictures a second | What we made |
 |---|---|---|
-| **Half-Life** | 33 to 66 | Faster drawing. Crashes with large monsters fixed. Every menu page fits the screen. |
-| **Quake III Arena** | 36 on average in a test match of the computer players | Our own drawing code for this processor. Moving sky, mirrors, menus for these buttons, saving in every mode. Computer players no longer walk off in random directions. |
-| **Quake II** | not measured | The first version couldn't start a game and had red and blue swapped. Colors, buttons, menus and memory use are fixed: 23 to 27 MB instead of 55. The free demo works too. |
+| **Half-Life** | 33 to 66 | Fast drawing, and every menu page fits the screen. |
+| **Quake III Arena** | 36 on average in a test match of the computer players | Our own drawing code for this processor. Moving sky, mirrors, menus for these buttons, saving in every mode, and matches against computer players. |
+| **Quake II** | not measured | Buttons and menus made for this console. Needs only 23 to 27 MB of memory. The free demo works too. |
 | **Blood** | 30 to 40 | Classic or Revamped, chosen with L and R in the main menu. The 184 pictures of Revamped are painted for this port, not taken from the game. |
-| **Dark Forces** | about 41 | A crash fixed, faster smooth lighting, short pauses in the music gone, colors Classic, Modern or Modern+, menus and display redrawn for the small screen. |
-| **Caesar III** | 28 to 30 | Every window made new for 240x240. Four zoom steps. Saves by itself every January. Plays the game's own films. 13 faults fixed. |
-| **Nazi Zombies: Portable** | 24 to 57 FunKey S, 41 to 58 RG Nano | Ready to play, with 20 maps. **EASY** is on at first: weaker and slower zombies, and one more hit before you go down. NORMAL, HARD and NIGHTMARE are there too. Four ready-made button layouts. New drawing of walls, models, light, sky and fog in 16-bit color for 240x240, and sharper guns, hands and zombies. Fixed: a crash after about six maps in a row, a crash when buying a wall gun with three guns, texts that covered the points, the game's song staying silent after a pause, and a standstill while closing (10 of 10 closings went well on each console). Maps load with a quarter less reading from the card. A free fan-made game by the NZ:P Team, not connected with Activision or Treyarch. |
+| **Dark Forces** | about 41 | Fast smooth lighting, colors Classic, Modern or Modern+, menus and display redrawn for the small screen. |
+| **Caesar III** | 28 to 30 | Every window made new for 240x240. Four zoom steps. Saves by itself every January. Plays the game's own films. |
+| **Nazi Zombies: Portable** | 24 to 57 FunKey S, 41 to 58 RG Nano | Ready to play, with 20 maps. **EASY** is on at first: weaker and slower zombies, and one more hit before you go down. NORMAL, HARD and NIGHTMARE are there too. Four ready-made button layouts. New drawing of walls, models, light, sky and fog in 16-bit color for 240x240, and sharper guns, hands and zombies. A free fan-made game by the NZ:P Team, not connected with Activision or Treyarch. |
 | **Battlegrounds 3** | 45 to 55 FunKey S, 46 to 59 RG Nano | Native port, needs under 8 MB. Hidden ground isn't drawn. |
 | **BlockOut II** | not measured | Native port with its own drawing, sound and menu. |
 | **OpenTyrian** | not measured | Native port with the Menu key's menu. Needs the files of Tyrian 2.1. |
@@ -262,9 +252,9 @@ What all our ports share: made for the 240x240 screen, a menu on the Menu key wi
 
 **Add-ons with a page of their own, not on the card image:**
 
-| Port | Pictures a second | Fixes and changes |
+| Port | Pictures a second | What we made |
 |---|---|---|
-| **[Counter-Strike](https://github.com/Calypso-Now/counter-strike-funkey)** | 36 to 54 on de_dust2, 32 to 36 on de_aztec, 17 to 26 on the heaviest maps, with 5 bots | Large maps were slow because see-through walls were drawn even when hidden: cs_havana went from about 9 to 21 or more. Sharp text, full buy with one button, choose the map. |
+| **[Counter-Strike](https://github.com/Calypso-Now/counter-strike-funkey)** | 36 to 54 on de_dust2, 32 to 36 on de_aztec, 17 to 26 on the heaviest maps, with 5 bots | Hidden walls aren't drawn, so large maps stay playable. Sharp text, full buy with one button, choose the map. |
 | **[Warcraft II](https://github.com/Calypso-Now/warcraft2-funkey)** | 30 | Small panel so you see more of the map, Y jumps to the command buttons, X opens the building list. Four views. |
 | **[Age of Empires II](https://github.com/Calypso-Now/age-of-empires-2-funkey)** | about 30 | New. Needs your own CD of 1999. The first start gets the game ready once, about 3 minutes, and 400 MB must be free. |
 
@@ -285,7 +275,6 @@ What all our ports share: made for the 240x240 screen, a menu on the Menu key wi
 Our goal: a package made for DrUm78's FunKey-OS runs here without any change.
 
 - On the FunKey S 56 packages by others were started on the new kernel, and all passed.
-- One popular package showed a black screen on our system at first. The cause was in our own menu helper and memory modules. The original package now runs unchanged.
 
 ---
 
@@ -294,14 +283,11 @@ Our goal: a package made for DrUm78's FunKey-OS runs here without any change.
 | What | FunKey S | RG Nano |
 |---|---|---|
 | **Kernel 6** | Passed the full test on a real console | Passed a shorter one on a real console |
-| **The switches of Kernel 6 and System Patches** | Passed on a real console with 2.1, off and on again | Passed in the emulator |
-| **The images** | 2.2 ran from a real card, 2.4 started in the emulator | 2.2 ran from a real card, 2.4 started from a real card |
+| **The switches of Kernel 6 and System Patches** | Passed on a real console with version 2.1, off and on again; with 2.4 in the emulator | Passed in the emulator |
+| **The 2.4 image** | Started from a real card, no errors in its logs | Started from a real card |
 
 - **Not checked by hand for Kernel 6:** a person going through picture, sound, every button, the lid and charging, and one more short run.
-- **Only in the emulator:** the tidied GMenu2X in the version before the TOOLS tab, the helper that restarts a console frozen above 1008 MHz, and the start from Libretro for WonderSwan, Neo Geo Pocket, Channel F, MS-DOS, Nintendo DS and Java phone games. Pokémon Mini was checked on a console.
+- **Not watched yet:** the battery's time left in 2.4 through a whole play session, from full to empty.
+- **Free memory with 2.4,** read at the home menu of a real FunKey S two minutes after its start: 43.7 to 44.4 MB. The 41.8 MB above come from the same console with another card.
+- **Only in the emulator:** the helper that restarts a console frozen above 1008 MHz, and the start from Libretro for WonderSwan, Neo Geo Pocket, Channel F, MS-DOS, Nintendo DS and Java phone games. Pokémon Mini was checked on a console.
 
-## Tried and left out
-
-- **Our own processor speed driver.** It brought no more speed or battery life than Performance Mode does, and one start got stuck. DrUm78's way stays.
-- **Changing the speed automatically.** An RG Nano didn't start any more after it, so only fixed speeds are left.
-- **A newer kernel after this one.** Our tests said it would bring only 1 to 2% more.

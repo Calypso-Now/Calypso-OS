@@ -75,7 +75,6 @@ One app, one easy toggle, and these are the fixes that matter most:
 | **Speaker protection (FunKey S)** | full volume can ask more of the small speaker than the 0.3 W it is rated for | a safer full volume, and the deep bass it can't play is gone |
 | **Sound put back** | leaving a Game Boy Advance game the quick way can leave the sound settings wrong | the next game sounds right |
 | **B goes back at once** | several presses in MAME and Final Burn Alpha | one press |
-| **Favorites** | a new favorite doesn't always reach the Favorites tab | the star and the tab always match |
 | **Playable DS games** | too slow at the normal speed | 1152 MHz only while a DS game is open, then back to normal |
 
 It also brings your own music in games, clips in the lists, a clear battery with the time left, and Performance Mode. Every patch, with what was wrong, is in [CHANGELOG.md](CHANGELOG.md#system-patches).
@@ -133,11 +132,11 @@ As with any new system, back up your SD card first, and use it at your own risk.
 
 - **New kernel for both consoles:** faster, with more free memory and without faults that could hang or crash a game. See [Kernel 6](#kernel-6-the-part-im-proudest-of).
 - **You can go back.** Kernel 6 and System Patches each have an easy toggle, and their picture in the menu shows which it is. See [Going back](#going-back-to-drum78s-system).
-- **A menu that keeps working.** Games still start after many starts, B goes back at once in MAME and Final Burn Alpha, and Favorites work with one button.
+- **A menu that keeps working.** Games still start after many starts, B goes back at once in MAME and Final Burn Alpha, and a new Favorites tab holds the games you pick with one button.
 - **More systems:** PSP, Nintendo DS (bring your own DraStic), Virtual Boy, TIC-80, Java phone games and many small ones.
 - **Ports of PC games**, most of them made or rebuilt for the 240x240 screen.
 - **Music while you play**, with two free songs to start with and room for your own, short clips in the game lists, eight new rooms for the menu, and your own buttons for every game.
-- **A battery you can read:** bright, on a black bar, the same on the home wheel and inside every list. The time left counts down and no longer jumps up.
+- **A battery you can read:** bright, on a black bar, the same on the home wheel and inside every list. It shows the play time you have left.
 - **Fixed apps:** Unarchiver now opens tar.gz, tgz and gz files too, Clock no longer keeps the processor busy, and Commander ++ can edit text files.
 - **A tidier second launcher:** GMenu2X has a TOOLS tab, emulators under emulators, icons that aren't cut off, and four zombie wallpapers.
 
@@ -272,13 +271,13 @@ How to read these numbers:
 
 ## Tested on
 
-Calypso OS 2.4 is the result of many builds, tested on real consoles and in an emulator of both. This is exactly how far each part has come:
+Calypso OS 2.4 has started from a real card on both consoles. This is exactly how far each part has been tested:
 
 | | FunKey S | RG Nano |
 |---|---|---|
 | **Kernel 6** | the full test, on a real console | a shorter one, about 60% of it, on a real console |
-| **The 2.4 image** | started in the emulator; the 2.2 image ran from a real card | started from a real card |
-| **The two toggles, off and on again** | on a real console, with 2.1 | in the emulator |
+| **The 2.4 image** | started from a real card, no errors in its logs | started from a real card |
+| **The two toggles, off and on again** | on a real console with version 2.1, and in the emulator with 2.4 | in the emulator |
 | **56 packages by others** | on a real console, each started and tried, not played through | not run |
 | **1152 MHz** | about 5 minutes | about 52 minutes |
 
