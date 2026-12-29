@@ -1,10 +1,10 @@
-# Calypso OS 2.4 for the FunKey S and the RG Nano
+# Calypso OS 2.5 for the FunKey S and the RG Nano
 
 **Massive, massive gains for your FunKey S and RG Nano.** An extreme improvement over the FunKey-OS it is built on: **6 to 16% more pictures a second** in the two heavy 3D games we measured, about 42 MB of free memory at the home menu instead of about 38 (worked out, [see below](#a-huge-step-up-from-funkey-os)), and the necessary system patches. All of it with an **easy toggle**, and [tested hard](#tested-hard) on real consoles.
 
 A free fan project by [Calypso-Now](https://github.com/Calypso-Now), and a fork of [DrUm78's FunKey-OS](https://github.com/DrUm78/FunKey-OS) 2.3.0 with our changes on top. It is free and must stay free: some parts may not be sold. **It isn't connected with any game company or console maker. Bring your own game files: no bought games are inside.**
 
-**[Tested hard](#tested-hard)** · **[Kernel 6](#kernel-6-the-part-im-proudest-of)** · **[System Patches](#system-patches-the-necessary-fixes)** · **[Download](#download-and-install)** · **[Everything we changed](CHANGELOG.md)** · **[Three more games](#three-more-games-as-add-ons)** · **[Windows tools](#windows-tools)** · **[Credits and licences](CREDITS.md)**
+**[Tested hard](#tested-hard)** · **[Kernel 6](#kernel-6-the-part-im-proudest-of)** · **[System Patches](#system-patches-the-necessary-fixes)** · **[Download](#download-and-install)** · **[Update from 2.4](#update-from-24)** · **[Everything we changed](CHANGELOG.md)** · **[Three more games](#three-more-games-as-add-ons)** · **[Windows tools](#windows-tools)** · **[Credits and licences](CREDITS.md)**
 
 | | |
 |:---:|:---:|
@@ -94,6 +94,7 @@ Calypso OS keeps DrUm78's system as its base and makes it faster, steadier and e
 | B in MAME and Final Burn Alpha | several presses | **goes back at once** |
 | After a crash of the system | no note of why | **keeps a note of what went wrong** |
 | Unarchiver | zip and plain tar | **also tar.gz, tgz and gz** |
+| Stats bar (FN + L + R) | battery in percent, and it can come back after you switch it off | **the play time left, such as 2h 45m, and off stays off** |
 | Clock app | keeps the whole processor busy | **sleeps until you press a button** |
 | Your own music in games, clips in the lists, own buttons, FPS counter | no | **yes** |
 | Going back | | **easy toggle, see below** |
@@ -136,7 +137,8 @@ As with any new system, back up your SD card first, and use it at your own risk.
 - **More systems:** PSP, Nintendo DS (bring your own DraStic), Virtual Boy, TIC-80, Java phone games and many small ones.
 - **Ports of PC games**, most of them made or rebuilt for the 240x240 screen.
 - **Music while you play**, with two free songs to start with and room for your own, short clips in the game lists, eight new rooms for the menu, and your own buttons for every game.
-- **A battery you can read:** bright, on a black bar, the same on the home wheel and inside every list. It shows the play time you have left.
+- **A battery you can read:** bright, on a black bar, the same on the home wheel and inside every list. It shows the play time you have left. In a game, FN + L + R shows it too.
+- **Easy updates:** one small file on the card, and your games, saves and settings stay. See [Update from 2.4](#update-from-24).
 - **Fixed apps:** Unarchiver now opens tar.gz, tgz and gz files too, Clock no longer keeps the processor busy, and Commander ++ can edit text files.
 - **A tidier second launcher:** GMenu2X has a TOOLS tab, emulators under emulators, icons that aren't cut off, and four zombie wallpapers.
 
@@ -148,22 +150,26 @@ Get the file for **your** console from the [releases page](https://github.com/Ca
 
 | File | For | Size |
 |---|---|---|
-| `Calypso-OS-beta-2.4-FunKey-S.zip` | only the FunKey S | 768 MB |
-| `Calypso-OS-beta-2.4-RG-Nano.zip` | only the RG Nano | 747 MB |
+| `Calypso-OS-2.5-FunKey-S.zip` | only the FunKey S | 768 MB |
+| `Calypso-OS-2.5-RG-Nano.zip` | only the RG Nano | 747 MB |
+| `FunKey-Calypso-OS-2.5-update-FunKey-S.fwu` | a FunKey S that has Calypso OS 2.4 | 6 MB |
+| `FunKey-Calypso-OS-2.5-update-RG-Nano.fwu` | an RG Nano that has Calypso OS 2.4 | 6 MB |
 | `Windows-Clip-Maker-1.1.zip` | makes clips for the game lists, on a Windows PC | 27 KB |
-| `Calypso-OS-beta-2.4-source.zip` | the source code of the open parts, and files to relink three of our apps | 76 MB |
+| `Calypso-OS-2.5-source.zip` | the source code of the open parts, and files to relink three of our apps | 76 MB |
 
-*The file names, the release's tag and the About screen still say "beta 2.4". It's the same version.*
+*The About screen still says "beta 2.5". It's the same version.*
 
-**Downloaded 2.4 before?** These files are newer, from 28 December, under the same names. The first line of **About Calypso OS** on the console shows the date, and the checksums below tell the zips apart. [What the new files bring](CHANGELOG.md#the-files-of-28-december). There is no update file: save your games to a PC and write the card again.
+**Have Calypso OS 2.4 already?** You only need the small update file: [three steps](#update-from-24). For a new card, follow the steps here.
 
 To check your download, compare its SHA-256 (in Windows: `certutil -hashfile "the file" SHA256`):
 
 ```
-FunKey S   5f12f4179be7f990478e7710c46b9260f993236fb8c8600507c2bae7d1f9b09d
-RG Nano    848b0090bdd7506753a3eadfdeef87673841fbadb2224b8a60402863344e1679
-source     4c0782ab6e6be6090f09a231d1c0e5787b56ac50729fb7cb12863cd065c0b6f1
-Clip Maker 0b77f590d6bf1503b5c16b322a2487a645a7eb9d1a2c462856fbf517c9dc408e
+FunKey S          ee08d73feaf55f9a2e3975e73c8d126716d03111514ccf22aa54edfaef595233
+RG Nano           2d50642c10aad1f70b3c9211d5a1947792c94cccd6763ee7b14d529a6abc0a6b
+Update, FunKey S  d77f88bee6e87bd92ebbf2fb314fdcf3ead26f76dd1c391a88bd18a6fdba41b8
+Update, RG Nano   04dc978f00f4a91455d38022545809902007ea8352756d9c37e2f52d0ca767ad
+source            11b298f501d31eb307b76112ab1a8881c922ab57cedde9f69c8ed072d203e943
+Clip Maker        0b77f590d6bf1503b5c16b322a2487a645a7eb9d1a2c462856fbf517c9dc408e
 ```
 
 1. Use a **spare** card of 8 GB or more. Writing erases it. Keep your present card as it is, so you can always go back.
@@ -173,11 +179,34 @@ Clip Maker 0b77f590d6bf1503b5c16b322a2487a645a7eb9d1a2c462856fbf517c9dc408e
 
 **If it doesn't start:** hold START + FN while switching on. That opens DrUm78's recovery. Or put your old card back in.
 
-**Updates by DrUm78** (files that start with `FunKey-` and end with `.fwu`) still work, but they put DrUm78's system in the place of this one. The files on your card stay.
+**Updates by DrUm78** (`.fwu` files without "Calypso" in the name) still work, but they put DrUm78's system in the place of this one. The files on your card stay.
 
 **Packages by others** (`.opk`) run here too. Copy them into Applications, Native games or PORTS.
 
 **USB cable link:** the console's network over the USB cable is switched on. To switch it off, delete the empty file `usbnet` from the top folder of the card.
+
+## Update from 2.4
+
+Your games, saves and settings stay.
+
+1. Download the update file for **your** console. Don't change its name.
+2. Copy it onto the console's card, next to the folder **Applications**, not inside a folder.
+3. Put the card in the console and switch it on. It updates by itself and starts again. Don't switch it off meanwhile.
+
+It works with both versions of 2.4, from 27 and 28 December. A card with FunKey-OS or an older Calypso OS needs a [new card](#download-and-install).
+
+<details>
+<summary>If something is odd</summary>
+
+- **To check:** open **About Calypso OS**. The first line says "beta 2.5".
+- **It says NOTHING WAS CHANGED:** the file is for the other console, or the card doesn't have Calypso OS 2.4.
+- **It still says 2.4 and the file is gone from the card:** the download was damaged. Download it again.
+- **The power went off:** switch it on again. It carries on by itself.
+- **The name ends in "(1).fwu":** your browser did that. Take the " (1)" out again.
+
+Programs and settings you changed yourself stay as they are. What it did is in `FunKey/update_log.txt` on the card.
+
+</details>
 
 ## Your own games
 
@@ -294,7 +323,9 @@ This is exactly how far each part has been tested:
 | | FunKey S | RG Nano |
 |---|---|---|
 | **Kernel 6** | the full test, on a real console | a shorter one, about 60% of it, on a real console |
-| **The 2.4 image of 28 December** | in the emulator, not yet from a real card | in the emulator, not yet from a real card |
+| **The 2.5 image** | in the emulator, not yet from a real card | in the emulator, not yet from a real card |
+| **The update file from 2.4** | in the emulator, not yet on a real console | in the emulator, not yet on a real console |
+| **The stats bar with the time left** | on two real consoles | on a real console |
 | **B at the first press** | on real consoles | on a real console |
 | **The two toggles, off and on again** | on a real console with version 2.1, and in the emulator with these files | in the emulator, with these files |
 | **56 packages by others** | on a real console, each started and tried, not played through | not run |
@@ -313,7 +344,7 @@ The name "Calypso OS" and its logo are not covered by the software licences. If 
 
 Every part keeps its own licence, see [CREDITS.md](CREDITS.md).
 
-- **Open parts:** the kernel, the menu, the emulators, the ports and everything else built on open code stay open. Their source code belongs to every release: `Calypso-OS-beta-2.4-source.zip`, and the kernel is also in the folder [kernel](kernel/BUILD.md). You may use, change and pass on these parts under their own licences.
+- **Open parts:** the kernel, the menu, the emulators, the ports and everything else built on open code stay open. Their source code belongs to every release: `Calypso-OS-2.5-source.zip`, and the kernel is also in the folder [kernel](kernel/BUILD.md). You may use, change and pass on these parts under their own licences.
 - **Our own apps,** such as System Patches, Performance Mode, Battery Style and Windows Clip Maker: copyright Calypso-Now, all rights reserved. Everybody may download and use them for free. **They may not be sold,** alone or as part of something else, such as a console or a memory card sold with them on. Please don't copy, change or republish them or their code. **One exception:** apps that contain a library under the LGPL, which are Timer, Screen Recorder and Kernel 6 with the GNU C Library. You may modify those apps for your own use and reverse engineer them to debug such changes. The files for it are in the source zip. The [full list](CREDITS.md#our-own-apps) is in the credits.
 - **So nobody may sell the finished images,** or a console or card with them on: they hold our own apps, and also other parts that may not be sold, such as Half-Life's game code, Blood and Nazi Zombies. This says nothing against the open parts on their own: the GPL allows selling those, with their source.
 - Please share the link to this page instead of the image files.

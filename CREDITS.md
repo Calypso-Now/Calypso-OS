@@ -9,6 +9,7 @@ Thank you to everyone here. Every part belongs to its makers and keeps its own l
 | [FunKey-OS](https://github.com/DrUm78/FunKey-OS) | DrUm78, and the FunKey project by Michel Stempin and Vincent Buso | GPL-2.0 |
 | [Linux kernel](https://github.com/DrUm78/linux) 4.14.14 | the Linux developers, DrUm78's version, our changes | GPL-2.0 |
 | [RetroFE](https://github.com/FunKey-Project/RetroFE), the menu | the RetroFE team and the FunKey project, our changes | GPL-3.0 |
+| Stats bar (FN + L + R) | FunKey-OS's own script, changed by us. The idea to show the time left is from jqlvln | GPL-2.0, like FunKey-OS |
 | Theme RetroRoomCovers | r3n0 | see the theme |
 | ALSA library (small change for the sound) | the ALSA project | LGPL-2.1 or later |
 | [LZ4](https://github.com/lz4/lz4), inside our Screen Recorder | Yann Collet | BSD 2-Clause |
@@ -21,7 +22,7 @@ Thank you to everyone here. Every part belongs to its makers and keeps its own l
 
 Copyright Calypso-Now, all rights reserved. **Everybody may download and use these programs for free.** **They may not be sold,** alone or as part of something else, such as a console or a memory card sold with them on. Please don't copy, change or republish them or their code.
 
-**One exception:** apps that contain a library under the LGPL, which are Timer, Screen Recorder and Kernel 6 with the GNU C Library. You may modify those apps for your own use and reverse engineer them to debug such changes. The files for it are in `Calypso-OS-beta-2.4-source.zip`.
+**One exception:** apps that contain a library under the LGPL, which are Timer, Screen Recorder and Kernel 6 with the GNU C Library. You may modify those apps for your own use and reverse engineer them to debug such changes. The files for it are in `Calypso-OS-2.5-source.zip`.
 
 Free parts by others inside them, such as fonts and LZ4, keep their own licences. This doesn't limit any right you have to the open parts of the system.
 
