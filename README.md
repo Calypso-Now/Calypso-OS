@@ -1,5 +1,7 @@
 # Calypso OS 2.5 for the FunKey S and the RG Nano
 
+> **[Minor update 2.6 is available](https://github.com/Calypso-Now/Calypso-OS/releases/tag/calypso-os-2.6)** for cards that already have Calypso OS 2.4 or 2.5.
+
 **Massive, massive gains for your FunKey S and RG Nano.** An extreme improvement over the FunKey-OS it is built on: **6 to 16% more pictures a second** in the two heavy 3D games we measured, about 42 MB of free memory at the home menu instead of about 38 (worked out, [see below](#a-huge-step-up-from-funkey-os)), and the necessary system patches. All of it with an **easy toggle**, and [tested hard](#tested-hard) on real consoles.
 
 A free fan project by [Calypso-Now](https://github.com/Calypso-Now), and a fork of [DrUm78's FunKey-OS](https://github.com/DrUm78/FunKey-OS) 2.3.0 with our changes on top. It is free and must stay free: some parts may not be sold. **It isn't connected with any game company or console maker. Bring your own game files: no bought games are inside.**
