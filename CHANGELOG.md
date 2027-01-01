@@ -324,7 +324,7 @@ Our goal: a package made for DrUm78's FunKey-OS runs here without any change.
 |---|---|---|
 | **Kernel 6** | Passed the full test on a real console | Passed a shorter one on a real console |
 | **The switches of Kernel 6 and System Patches** | Passed on a real console with version 2.1, off and on again; with the 2.5 image in the emulator | Passed in the emulator with the 2.5 image |
-| **The full 2.8 image** | The 2.5 image with the 2.8 files in it. Every file was compared. Not started yet | The same |
+| **The full 2.8 image** | The 2.5 image with the 2.8 files in it. Every file was compared. Started in the emulator, not yet from a real card | The same, not started yet |
 | **The small update file to 2.8** | Passed in the emulator, from 2.5 and 2.7. Not yet on a real console | Passed in the emulator, from 2.4 and 2.7, also with a power cut. Not yet on a real console |
 | **The new battery app** | Runs on two real consoles. Two runs until it switched off: 55 minutes shown and 52 lasted; with a heavy load 35 shown and 25 lasted | Runs on a real console, no whole run yet |
 | **Fast forward** | Passed in the emulator | Passed on a real console |

@@ -6,20 +6,64 @@ A free fan project by [Calypso-Now](https://github.com/Calypso-Now), and a fork 
 
 **[Tested hard](#tested-hard)** · **[Kernel 6](#kernel-6-the-part-im-proudest-of)** · **[System Patches](#system-patches-the-necessary-fixes)** · **[Download](#download-and-install)** · **[Update from FunKey-OS](#update-from-drum78s-funkey-os)** · **[Update from 2.4 to 2.7](#update-from-24-to-27)** · **[Everything we changed](CHANGELOG.md)** · **[Three more games](#three-more-games-as-add-ons)** · **[Windows tools](#windows-tools)** · **[Credits and licences](CREDITS.md)**
 
-| | |
-|:---:|:---:|
-| <img src="pictures/start_screen.png" width="240" alt="The start screen of Calypso OS"> | <img src="pictures/menu_kernel_6_on.png" width="240" alt="Kernel 6 in the menu, its toggle green"> |
-| <img src="pictures/kernel_6_on.png" width="240" alt="Kernel 6 switched ON"> | <img src="pictures/system_patches_on.png" width="240" alt="System Patches switched ON"> |
-| <img src="pictures/red_storm_battery.png" width="240" alt="A game list in the red storm room, with the bright battery"> | <img src="pictures/mystery_box_room.png" width="240" alt="The same list in the Mystery Box room"> |
+## Up to 16% faster with Kernel 6
+
+<img src="pictures/speed_kernel_6.png" width="720" alt="Crazy Taxi from 22.1 to 25.6 pictures a second, 16 percent more. Conker's Bad Fur Day from 18.5 to 19.6, 6 percent more">
+
+An updated kernel and all necessary system patches, each with an **easy toggle**. ON is ours, OFF brings back DrUm78's own. Your games and saves stay. The 16% is our best measured game, most gain less: [how it was measured](#kernel-6-the-part-im-proudest-of)
+
+<table>
+<tr>
+<td align="center"><img src="pictures/kernel_6_on.png" width="240" alt="Kernel 6 is ON"><br><b>Kernel 6 is ON</b><br>It is running now</td>
+<td align="center"><img src="pictures/menu_kernel_6_on.png" width="240" alt="Green toggle"><br><b>Green toggle</b><br>Kernel 6 is on</td>
+<td align="center"><img src="pictures/menu_kernel_6_off.png" width="240" alt="Gray toggle"><br><b>Gray toggle</b><br>DrUm78's own kernel</td>
+</tr>
+<tr>
+<td align="center"><img src="pictures/system_patches_on.png" width="240" alt="System Patches are ON"><br><b>System Patches are ON</b><br>One app for all fixes</td>
+<td align="center"><img src="pictures/menu_system_patches_on.png" width="240" alt="Green toggle"><br><b>Green toggle</b><br>The patches are on</td>
+<td align="center"><img src="pictures/menu_system_patches_off.png" width="240" alt="Gray toggle"><br><b>Gray toggle</b><br>DrUm78's own files</td>
+</tr>
+</table>
+
+### Eight rooms for the menu
+
+Pick one under Set theme, Custom.
+
+<table>
+<tr>
+<td align="center"><img src="pictures/room_red_storm.png" width="200" alt="Red Storm"><br><b>Red Storm</b><br>On from the first start</td>
+<td align="center"><img src="pictures/room_mystery_box.png" width="200" alt="Mystery Box"><br><b>Mystery Box</b></td>
+<td align="center"><img src="pictures/room_zombie_bunker.png" width="200" alt="Zombie Bunker"><br><b>Zombie Bunker</b></td>
+<td align="center"><img src="pictures/room_zombie_theater.png" width="200" alt="Zombie Theater"><br><b>Zombie Theater</b></td>
+</tr>
+<tr>
+<td align="center"><img src="pictures/room_zombie_round_10.png" width="200" alt="Zombie Round 10"><br><b>Zombie Round 10</b></td>
+<td align="center"><img src="pictures/room_perk_machines.png" width="200" alt="Perk Machines"><br><b>Perk Machines</b></td>
+<td align="center"><img src="pictures/room_teleporter.png" width="200" alt="Teleporter"><br><b>Teleporter</b></td>
+<td align="center"><img src="pictures/room_neon_arcade.png" width="200" alt="Neon Arcade"><br><b>Neon Arcade</b></td>
+</tr>
+</table>
+
+### Inside the lists and the apps
+
+<table>
+<tr>
+<td align="center"><img src="pictures/red_storm_battery.png" width="200" alt="A game list in Red Storm"><br><b>A game list in Red Storm</b><br>The bright battery shows the play time left</td>
+<td align="center"><img src="pictures/mystery_box_room.png" width="200" alt="The same list in Mystery Box"><br><b>The same list in Mystery Box</b></td>
+<td align="center"><img src="pictures/home_wheel_manager.png" width="200" alt="Home Wheel Manager"><br><b>Home Wheel Manager</b><br>Choose what is on the home wheel</td>
+<td align="center"><img src="pictures/performance_1152.png" width="200" alt="Performance Mode"><br><b>Performance Mode</b><br>Every speed, with its warning</td>
+</tr>
+<tr>
+<td align="center"><img src="pictures/button_profiles.png" width="200" alt="Button Profiles"><br><b>Button Profiles</b><br>Your own buttons for each game</td>
+<td align="center"><img src="pictures/screen_recorder.png" width="200" alt="Screen Recorder"><br><b>Screen Recorder</b><br>Film your games</td>
+<td align="center"><img src="pictures/timer.png" width="200" alt="Timer"><br><b>Timer</b><br>Clock, cook timer and stopwatch</td>
+<td align="center"><img src="pictures/start_screen.png" width="200" alt="Calypso OS"><br><b>Calypso OS</b><br>The start screen</td>
+</tr>
+</table>
 
 ## Easy toggle: ours or DrUm78's, whenever you like
 
 Kernel 6 and System Patches are two apps in **Applications**. Open one, press A, answer "Are you sure?", then turn the console off and on. **Your games and saves stay.** The picture in the menu is green when it's ON and gray when it's OFF.
-
-| | OFF | ON |
-|---|:---:|:---:|
-| **Kernel 6** | <img src="pictures/menu_kernel_6_off.png" width="240" alt="Kernel 6 with a gray toggle"> | <img src="pictures/menu_kernel_6_on.png" width="240" alt="Kernel 6 with a green toggle"> |
-| **System Patches** | <img src="pictures/menu_system_patches_off.png" width="240" alt="System Patches with a gray toggle"> | <img src="pictures/menu_system_patches_on.png" width="240" alt="System Patches with a green toggle"> |
 
 Both are ON from the start. What OFF brings back is under [Going back](#going-back-to-drum78s-system).
 
@@ -358,7 +402,7 @@ This is exactly how far each part has been tested:
 | | FunKey S | RG Nano |
 |---|---|---|
 | **Kernel 6** | the full test, on a real console | a shorter one, about 60% of it, on a real console |
-| **The full 2.8 image** | the 2.5 image with the 2.8 files in it, every file compared, not started yet | the same |
+| **The full 2.8 image** | the 2.5 image with the 2.8 files in it, every file compared, started in the emulator, not yet from a real card | the same, not started yet |
 | **The small update file** | in the emulator, not yet on a real console | in the emulator, with a power cut, not yet on a real console |
 | **The big update file from FunKey-OS** | on a real console, and in the emulator with power cuts | in the emulator, not yet on a real console |
 | **The new battery app** | on two real consoles; two runs until it switched off: 55 minutes shown and 52 lasted, 35 shown and 25 lasted | on a real console, no whole run yet |
