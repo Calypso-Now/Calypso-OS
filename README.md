@@ -49,9 +49,13 @@ A free fan project by [Calypso-Now](https://github.com/Calypso-Now), and a fork 
 
 ### The game lists play video clips
 
+<img src="pictures/ports_on_my_console.gif" width="400" alt="The ports list on a real FunKey S, each port with its video clip playing">
+
+Real footage: the ports list on my own FunKey S. Stop on a game and its clip plays. *Most of these games are not included in the download.*
+
 <img src="pictures/clips_in_the_menu.gif" width="860" alt="Eight game lists side by side, each with a video clip of the game playing">
 
-Stop on a game and its clip plays. The free games come with theirs. *Recorded from the 2.8 menu on a PC.*
+The free games on the 2.8 card come with their clips, in every system. *Recorded from the 2.8 menu on a PC.*
 
 **Clips for your own games, with Windows Clip Maker:**
 
