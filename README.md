@@ -60,8 +60,8 @@ The free games on the 2.8 card come with their clips, in every system. *Recorded
 **Clips for your own games, with Windows Clip Maker:**
 
 1. Put the console's card in your PC.
-2. Run a scraper such as [Skraper](https://www.skraper.net) (free) and let it save the videos in `media\videos` inside the games folder.
-3. Open **[Windows-Clip-Maker-1.1.zip](https://github.com/Calypso-Now/Calypso-OS/releases/download/calypso-os-2.8/Windows-Clip-Maker-1.1.zip)**, choose that same games folder and press **Make clips**. Done.
+2. Run a scraper such as [Skraper](https://www.skraper.net) (free) on your games folder, with videos switched on.
+3. Open **[Windows-Clip-Maker-1.1.zip](https://github.com/Calypso-Now/Calypso-OS/releases/download/calypso-os-2.8/Windows-Clip-Maker-1.1.zip)**, choose the same games folder and press **Make clips**. It finds the videos by itself.
 
 [If you get stuck](#clips-for-your-own-games)
 
@@ -335,10 +335,10 @@ Short clips play in the game lists. Every included game and port has a picture a
 ### Clips for your own games
 
 1. Put the console's card in your PC.
-2. Scrape the videos onto the card with a scraper such as [Skraper](https://www.skraper.net) (free), into `media\videos` inside the games folder.
-3. Open [Windows Clip Maker](windows-tools), choose that same games folder and press **Make clips**.
+2. Run a scraper such as [Skraper](https://www.skraper.net) (free) on your games folder, with videos switched on.
+3. Open [Windows Clip Maker](windows-tools), choose the same games folder and press **Make clips**. It finds the videos by itself.
 
-Leave the videos folder empty: Clip Maker finds the videos by itself.
+Leave the videos folder field empty.
 
 <details>
 <summary>If you get stuck with Skraper</summary>
