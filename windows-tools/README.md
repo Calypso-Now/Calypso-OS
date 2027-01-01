@@ -9,10 +9,10 @@ It isn't signed, so Windows may warn you: choose More info, then Run anyway. The
 ## Clips for your own games
 
 1. Put the console's card in your PC.
-2. Scrape the videos onto the card with a scraper such as [Skraper](https://www.skraper.net) (free), into `media\videos` inside the games folder.
-3. Open Clip Maker, choose that same games folder and press **Make clips**.
+2. Run a scraper such as [Skraper](https://www.skraper.net) (free) on your games folder, with videos switched on.
+3. Open Clip Maker, choose the same games folder and press **Make clips**. It finds the videos by itself.
 
-Leave the videos folder empty: Clip Maker finds the videos by itself.
+Leave the videos folder field empty.
 
 <details>
 <summary>If you get stuck with Skraper</summary>
