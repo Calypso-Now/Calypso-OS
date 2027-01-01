@@ -6,7 +6,23 @@ Compared with DrUm78's FunKey-OS 2.3.0, which all of this is built on. Without t
 - "FunKey S" or "RG Nano" beside a point means it is only for that console. Everything else is for both.
 - What ran on which console stands under [Tested on](#tested-on).
 
-**On this page:** [New in 2.5](#new-in-25) · [New in 2.4 of 28 December](#the-files-of-28-december) · [System Patches](#system-patches) · [Kernel, FunKey S](#kernel-of-the-funkey-s) · [Kernel, RG Nano](#kernel-of-the-rg-nano) · [Menu](#menu-and-themes) · [Battery](#battery) · [Sound and music](#sound-and-music) · [Performance Mode](#performance-mode) · [Button Profiles](#button-profiles) · [Home wheel and systems](#home-wheel-and-new-systems) · [Apps](#apps) · [Ports](#ports) · [Free games](#free-games) · [Other people's packages](#other-peoples-packages) · [Tested on](#tested-on)
+**On this page:** [New since 2.5](#new-since-25) · [New in 2.5](#new-in-25) · [New in 2.4 of 28 December](#the-files-of-28-december) · [System Patches](#system-patches) · [Kernel, FunKey S](#kernel-of-the-funkey-s) · [Kernel, RG Nano](#kernel-of-the-rg-nano) · [Menu](#menu-and-themes) · [Battery](#battery) · [Sound and music](#sound-and-music) · [Performance Mode](#performance-mode) · [Button Profiles](#button-profiles) · [Home wheel and systems](#home-wheel-and-new-systems) · [Apps](#apps) · [Ports](#ports) · [Free games](#free-games) · [Other people's packages](#other-peoples-packages) · [Tested on](#tested-on)
+
+---
+
+## New since 2.5
+
+All of this is in 2.8.
+
+- **A battery time that follows your game.** It goes by what your battery really gives and what your game really uses. A heavy game takes it down faster, a light one slower. It also stays right after charging.
+- **Red and the low battery sign at 10 minutes left.** An empty console closes the game and switches off in order.
+- **Fast forward: 1.5X, 2X, 3X, 4X or MAX,** for every emulator on its own. Open the menu in a game, then Advanced, Options, Audio and video. The button for it is under Emulator hotkeys.
+- **Game Boy at full speed on the RG Nano.**
+- **Larger letters for the picture counter** in the emulators.
+- **TIC-80 games come back.** Switch the console off, or close the lid on a FunKey S, while you play, and the game opens again next time. A round in progress starts over.
+- **Virtual Boy and Video** end properly when you switch off.
+- **PSP in Home Wheel Manager** shows as on when it's on, and you can take it off the home wheel.
+- **One small update file for 2.4 to 2.7.** Games, saves and settings stay. [The three steps](README.md#update-from-24-to-27)
 
 ---
 
@@ -14,14 +30,14 @@ Compared with DrUm78's FunKey-OS 2.3.0, which all of this is built on. Without t
 
 - **The stats bar shows the time left.** Press **FN + L + R** in a game or the menu. The battery now shows the play time left, such as `2h 45m`, the same time as on the home menu. Before, it was a percent. The idea is from **jqlvln**.
 - **Off stays off.** FunKey-OS's own stats bar could come back right after you switched it off. Now it always goes away.
-- **Update files.** One small file takes a card from 2.4 to 2.5. Games, saves and settings stay. [The three steps](README.md#update-from-24)
-- **From DrUm78's FunKey-OS without a new card.** The big update file puts Calypso OS on a card with FunKey-OS 2.3.0. Games and saves stay. [The four steps](README.md#update-from-drum78s-funkey-os)
+- **Update files.** One small file takes a card from 2.4 to 2.5. Games, saves and settings stay.
+- **From DrUm78's FunKey-OS without a new card.** The big update file puts Calypso OS on a card with FunKey-OS 2.3.0. Games and saves stay. [The steps](README.md#update-from-drum78s-funkey-os)
 
 ---
 
 ## The files of 28 December
 
-The 2.4 downloads were exchanged for newer ones on 28 December 2026. Four things came with them, and they are all in 2.5 too:
+The 2.4 downloads were exchanged for newer ones on 28 December 2026. Four things came with them, and they are all in 2.5 and 2.8 too:
 
 - **B goes back at the first press,** in every list of the menu.
 - **Music at full volume from the first start,** in the emulators too, with the game's own sound at 20% while it plays. Where that works is under [Sound and music](#sound-and-music).
@@ -164,7 +180,7 @@ The menu is RetroFE. Our changes to it are GPL-3.0 like the original.
 - The bolt only shows when the cable is really charging, and doesn't flicker.
 - Each console has its own battery size set.
 - **The same time in the stats bar:** FN + L + R shows it in a game too.
-- The time left is an estimate. It starts from one measured run on each console, with games and music: about 3 hours 20 minutes on an RG Nano and about 2 hours 20 minutes on a FunKey S. After that it follows your own battery.
+- The time left is an estimate. It counts what the battery gives and looks at what the last 30 minutes of play used, so it changes with the game. A first session with very light games on an RG Nano can start far too low. It learns from it for the next one.
 
 ---
 
@@ -308,14 +324,16 @@ Our goal: a package made for DrUm78's FunKey-OS runs here without any change.
 |---|---|---|
 | **Kernel 6** | Passed the full test on a real console | Passed a shorter one on a real console |
 | **The switches of Kernel 6 and System Patches** | Passed on a real console with version 2.1, off and on again; with the 2.5 image in the emulator | Passed in the emulator with the 2.5 image |
-| **The 2.5 image** | Passed in the emulator, not yet started from a real card | Passed in the emulator, not yet started from a real card |
-| **The update file from 2.4 to 2.5** | Passed in the emulator, also with a power cut, a damaged file and the wrong console. Not yet on a real console, only an earlier version of the script inside it was: all saves and settings were the same afterwards | Passed in the emulator, not yet on a real console |
+| **The full 2.8 image** | The 2.5 image with the 2.8 files in it. Every file was compared. Not started yet | The same |
+| **The small update file to 2.8** | Passed in the emulator, from 2.5 and 2.7. Not yet on a real console | Passed in the emulator, from 2.4 and 2.7, also with a power cut. Not yet on a real console |
+| **The new battery app** | Runs on two real consoles. Two runs until it switched off: 55 minutes shown and 52 lasted; with a heavy load 35 shown and 25 lasted | Runs on a real console, no whole run yet |
+| **Fast forward** | Passed in the emulator | Passed on a real console |
 | **The big update file from FunKey-OS 2.3.0** | Passed on a real console with DrUm78's original system on the card, and in the emulator, also with power cuts | Passed in the emulator, also with power cuts, not yet on a real console |
 | **The stats bar with the time left** | Passed on two real consoles: the same time as the home menu, ten times on and off | Passed on a real console, the same way |
 | **B at the first press** | Passed on real consoles | Passed on a real console |
 
 - **Not checked by hand for Kernel 6:** a person going through picture, sound, every button, the lid and charging, and one more short run.
-- **Not watched yet:** the battery's time left through a whole play session, from full to empty.
+- **Not watched yet:** the new battery app's time left through a whole play session, from full to empty.
 - **Quake III's outline switch** passed on a real FunKey S: switched off, it stays off when the game is started again. That was the game installed by itself, not the finished image.
 - **Free memory with the 2.4 files of 27 December,** read at the home menu of a real FunKey S two minutes after its start: 43.7 to 44.4 MB. The 41.8 MB above come from the same console with another card.
 - **Only in the emulator:** the helper that restarts a console frozen above 1008 MHz, and the start from Libretro for WonderSwan, Neo Geo Pocket, Channel F, MS-DOS, Nintendo DS and Java phone games. Pokémon Mini was checked on a console.
