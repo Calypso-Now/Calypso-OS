@@ -6,60 +6,60 @@ A free fan project by [Calypso-Now](https://github.com/Calypso-Now), and a fork 
 
 **[Tested hard](#tested-hard)** · **[Kernel 6](#kernel-6-the-part-im-proudest-of)** · **[System Patches](#system-patches-the-necessary-fixes)** · **[Download](#download-and-install)** · **[Update from FunKey-OS](#update-from-drum78s-funkey-os)** · **[Update from 2.4 to 2.7](#update-from-24-to-27)** · **[Everything we changed](CHANGELOG.md)** · **[Three more games](#three-more-games-as-add-ons)** · **[Windows tools](#windows-tools)** · **[Credits and licences](CREDITS.md)**
 
-## Up to 16% faster with Kernel 6
+## The improvements
 
-<img src="pictures/speed_kernel_6.png" width="720" alt="Crazy Taxi from 22.1 to 25.6 pictures a second, 16 percent more. Conker's Bad Fur Day from 18.5 to 19.6, 6 percent more">
+<img src="pictures/gains.png" width="860" alt="Up to 16 percent more speed: Crazy Taxi from 22.1 to 25.6 pictures a second, Conker's Bad Fur Day from 18.5 to 19.6. 3.6 MB more free memory on the FunKey S, 3.1 MB on the RG Nano, out of 64 MB. Loading is twice as fast when memory is short">
 
-An updated kernel and all necessary system patches, each with an **easy toggle**. ON is ours, OFF brings back DrUm78's own. Your games and saves stay. The 16% is our best measured game, most gain less: [how it was measured](#kernel-6-the-part-im-proudest-of)
-
-<table>
-<tr>
-<td align="center"><img src="pictures/kernel_6_on.png" width="240" alt="Kernel 6 is ON"><br><b>Kernel 6 is ON</b><br>It is running now</td>
-<td align="center"><img src="pictures/menu_kernel_6_on.png" width="240" alt="Green toggle"><br><b>Green toggle</b><br>Kernel 6 is on</td>
-<td align="center"><img src="pictures/menu_kernel_6_off.png" width="240" alt="Gray toggle"><br><b>Gray toggle</b><br>DrUm78's own kernel</td>
-</tr>
-<tr>
-<td align="center"><img src="pictures/system_patches_on.png" width="240" alt="System Patches are ON"><br><b>System Patches are ON</b><br>One app for all fixes</td>
-<td align="center"><img src="pictures/menu_system_patches_on.png" width="240" alt="Green toggle"><br><b>Green toggle</b><br>The patches are on</td>
-<td align="center"><img src="pictures/menu_system_patches_off.png" width="240" alt="Gray toggle"><br><b>Gray toggle</b><br>DrUm78's own files</td>
-</tr>
-</table>
-
-### Eight rooms for the menu
-
-Pick one under Set theme, Custom.
+- **Speed:** an updated kernel, **Kernel 6**. Up to 16% more pictures a second at the same clock, no overclocking. Most games gain less: [how it was measured](#kernel-6-the-part-im-proudest-of)
+- **Memory:** 3.6 MB more is free on the FunKey S and 3.1 MB on the RG Nano. Out of only 64 MB, that's a lot. Loading is about twice as fast when memory is short.
+- **No more hangs:** games no longer stop on a black screen without sound, and a rare crash when a game closes its sound is gone.
+- **System Patches:** all necessary fixes for sound, menu, favorites and music, in one app.
+- **Easy toggles:** ON is ours, OFF brings back DrUm78's own. Your games and saves stay.
 
 <table>
 <tr>
-<td align="center" valign="top" width="25%"><img src="pictures/room_red_storm.png" width="180" alt="Red Storm"><br><b>Red Storm</b><br>On from the first start</td>
-<td align="center" valign="top" width="25%"><img src="pictures/room_mystery_box.png" width="180" alt="Mystery Box"><br><b>Mystery Box</b></td>
-<td align="center" valign="top" width="25%"><img src="pictures/room_zombie_bunker.png" width="180" alt="Zombie Bunker"><br><b>Zombie Bunker</b></td>
-<td align="center" valign="top" width="25%"><img src="pictures/room_zombie_theater.png" width="180" alt="Zombie Theater"><br><b>Zombie Theater</b></td>
-</tr>
-<tr>
-<td align="center" valign="top" width="25%"><img src="pictures/room_zombie_round_10.png" width="180" alt="Zombie Round 10"><br><b>Zombie Round 10</b></td>
-<td align="center" valign="top" width="25%"><img src="pictures/room_perk_machines.png" width="180" alt="Perk Machines"><br><b>Perk Machines</b></td>
-<td align="center" valign="top" width="25%"><img src="pictures/room_teleporter.png" width="180" alt="Teleporter"><br><b>Teleporter</b></td>
-<td align="center" valign="top" width="25%"><img src="pictures/room_neon_arcade.png" width="180" alt="Neon Arcade"><br><b>Neon Arcade</b></td>
+<td align="center"><img src="pictures/menu_kernel_6_on.png" width="180" alt="Kernel 6 ON"><br><b>Kernel 6 ON</b><br>Our faster kernel</td>
+<td align="center"><img src="pictures/menu_kernel_6_off.png" width="180" alt="Kernel 6 OFF"><br><b>Kernel 6 OFF</b><br>DrUm78's own kernel</td>
+<td align="center"><img src="pictures/menu_system_patches_on.png" width="180" alt="System Patches ON"><br><b>System Patches ON</b><br>All fixes</td>
+<td align="center"><img src="pictures/menu_system_patches_off.png" width="180" alt="System Patches OFF"><br><b>System Patches OFF</b><br>DrUm78's own files</td>
 </tr>
 </table>
 
-### Inside the lists and the apps
+### Your home menu, your themes
 
 <table>
 <tr>
-<td align="center" valign="top" width="25%"><img src="pictures/red_storm_battery.png" width="180" alt="A game list in Red Storm"><br><b>A game list in Red Storm</b><br>The bright battery shows the play time left</td>
-<td align="center" valign="top" width="25%"><img src="pictures/mystery_box_room.png" width="180" alt="The same list in Mystery Box"><br><b>The same list in Mystery Box</b></td>
-<td align="center" valign="top" width="25%"><img src="pictures/home_wheel_manager.png" width="180" alt="Home Wheel Manager"><br><b>Home Wheel Manager</b><br>Choose what is on the home wheel</td>
-<td align="center" valign="top" width="25%"><img src="pictures/performance_1152.png" width="180" alt="Performance Mode"><br><b>Performance Mode</b><br>Every speed, with its warning</td>
-</tr>
-<tr>
-<td align="center" valign="top" width="25%"><img src="pictures/button_profiles.png" width="180" alt="Button Profiles"><br><b>Button Profiles</b><br>Your own buttons for each game</td>
-<td align="center" valign="top" width="25%"><img src="pictures/screen_recorder.png" width="180" alt="Screen Recorder"><br><b>Screen Recorder</b><br>Film your games</td>
-<td align="center" valign="top" width="25%"><img src="pictures/timer.png" width="180" alt="Timer"><br><b>Timer</b><br>Clock, cook timer and stopwatch</td>
-<td align="center" valign="top" width="25%"><img src="pictures/start_screen.png" width="180" alt="Calypso OS"><br><b>Calypso OS</b><br>The start screen</td>
+<td align="center"><img src="pictures/home_wheel_manager.png" width="180" alt="Home Wheel Manager"><br><b>Home Wheel Manager</b></td>
+<td><b>Home Wheel Manager</b> puts systems on the home menu or takes them off, with one press.<br><br><b>Your own themes are easy.</b> Make a folder in <code>Custom Themes</code> on the card and drop in your PNGs: <code>outside.png</code> for the home menu, <code>inside.png</code> for the game lists, 240 x 240. Then pick it under <b>SET THEME</b>, <b>Custom</b>.<br><br>Comes with 8 pre-installed:</td>
 </tr>
 </table>
+
+<table>
+<tr>
+<td align="center"><img src="pictures/room_red_storm.png" width="100" alt="Red Storm"><br><sub>Red Storm</sub></td>
+<td align="center"><img src="pictures/room_mystery_box.png" width="100" alt="Mystery Box"><br><sub>Mystery Box</sub></td>
+<td align="center"><img src="pictures/room_zombie_bunker.png" width="100" alt="Zombie Bunker"><br><sub>Zombie Bunker</sub></td>
+<td align="center"><img src="pictures/room_zombie_theater.png" width="100" alt="Zombie Theater"><br><sub>Zombie Theater</sub></td>
+<td align="center"><img src="pictures/room_zombie_round_10.png" width="100" alt="Zombie Round 10"><br><sub>Zombie Round 10</sub></td>
+<td align="center"><img src="pictures/room_perk_machines.png" width="100" alt="Perk Machines"><br><sub>Perk Machines</sub></td>
+<td align="center"><img src="pictures/room_teleporter.png" width="100" alt="Teleporter"><br><sub>Teleporter</sub></td>
+<td align="center"><img src="pictures/room_neon_arcade.png" width="100" alt="Neon Arcade"><br><sub>Neon Arcade</sub></td>
+</tr>
+</table>
+
+### The game lists play video clips
+
+<img src="pictures/clips_in_the_menu.gif" width="860" alt="Eight game lists side by side, each with a video clip of the game playing">
+
+Stop on a game and its clip plays. The free games come with theirs. *Recorded from the 2.8 menu on a PC.*
+
+**Clips for your own games, with Windows Clip Maker:**
+
+1. Put the console's card in your PC.
+2. Run a scraper such as [Skraper](https://www.skraper.net) (free) and let it save the videos in `media\videos` inside the games folder.
+3. Open **[Windows-Clip-Maker-1.1.zip](https://github.com/Calypso-Now/Calypso-OS/releases/download/calypso-os-2.8/Windows-Clip-Maker-1.1.zip)**, choose that same games folder and press **Make clips**. Done.
+
+[If you get stuck](#clips-for-your-own-games)
 
 ## Easy toggle: ours or DrUm78's, whenever you like
 
@@ -201,7 +201,7 @@ Get the file for **your** console. Everything is on the [2.8 page](https://githu
 | [FunKey-Calypso-OS-2.8-update-RG-Nano.fwu](https://github.com/Calypso-Now/Calypso-OS/releases/download/calypso-os-2.8/FunKey-Calypso-OS-2.8-update-RG-Nano.fwu) | an RG Nano that has Calypso OS 2.4 to 2.7 | 6 MB |
 | [FunKey-Calypso-OS-2.5-full-FunKey-S.fwu](https://github.com/Calypso-Now/Calypso-OS/releases/download/calypso-os-2.5/FunKey-Calypso-OS-2.5-full-FunKey-S.fwu) | a FunKey S that has DrUm78's FunKey-OS 2.3.0 | 747 MB |
 | [FunKey-Calypso-OS-2.5-full-RG-Nano.fwu](https://github.com/Calypso-Now/Calypso-OS/releases/download/calypso-os-2.5/FunKey-Calypso-OS-2.5-full-RG-Nano.fwu) | an RG Nano that has DrUm78's FunKey-OS 2.3.0 | 726 MB |
-| [Windows-Clip-Maker-1.1.zip](https://github.com/Calypso-Now/Calypso-OS/releases/download/calypso-os-2.5/Windows-Clip-Maker-1.1.zip) | makes clips for the game lists, on a Windows PC | 27 KB |
+| [Windows-Clip-Maker-1.1.zip](https://github.com/Calypso-Now/Calypso-OS/releases/download/calypso-os-2.8/Windows-Clip-Maker-1.1.zip) | makes clips for the game lists, on a Windows PC | 27 KB |
 | [Calypso-OS-2.8-source.zip](https://github.com/Calypso-Now/Calypso-OS/releases/download/calypso-os-2.8/Calypso-OS-2.8-source.zip) | the source code of the open parts, and files to relink three of our apps | 76 MB |
 
 *The About screen says "beta 2.8". It's the same version.*
