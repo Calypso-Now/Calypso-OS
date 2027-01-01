@@ -31,16 +31,16 @@ Pick one under Set theme, Custom.
 
 <table>
 <tr>
-<td align="center"><img src="pictures/room_red_storm.png" width="200" alt="Red Storm"><br><b>Red Storm</b><br>On from the first start</td>
-<td align="center"><img src="pictures/room_mystery_box.png" width="200" alt="Mystery Box"><br><b>Mystery Box</b></td>
-<td align="center"><img src="pictures/room_zombie_bunker.png" width="200" alt="Zombie Bunker"><br><b>Zombie Bunker</b></td>
-<td align="center"><img src="pictures/room_zombie_theater.png" width="200" alt="Zombie Theater"><br><b>Zombie Theater</b></td>
+<td align="center" valign="top" width="25%"><img src="pictures/room_red_storm.png" width="180" alt="Red Storm"><br><b>Red Storm</b><br>On from the first start</td>
+<td align="center" valign="top" width="25%"><img src="pictures/room_mystery_box.png" width="180" alt="Mystery Box"><br><b>Mystery Box</b></td>
+<td align="center" valign="top" width="25%"><img src="pictures/room_zombie_bunker.png" width="180" alt="Zombie Bunker"><br><b>Zombie Bunker</b></td>
+<td align="center" valign="top" width="25%"><img src="pictures/room_zombie_theater.png" width="180" alt="Zombie Theater"><br><b>Zombie Theater</b></td>
 </tr>
 <tr>
-<td align="center"><img src="pictures/room_zombie_round_10.png" width="200" alt="Zombie Round 10"><br><b>Zombie Round 10</b></td>
-<td align="center"><img src="pictures/room_perk_machines.png" width="200" alt="Perk Machines"><br><b>Perk Machines</b></td>
-<td align="center"><img src="pictures/room_teleporter.png" width="200" alt="Teleporter"><br><b>Teleporter</b></td>
-<td align="center"><img src="pictures/room_neon_arcade.png" width="200" alt="Neon Arcade"><br><b>Neon Arcade</b></td>
+<td align="center" valign="top" width="25%"><img src="pictures/room_zombie_round_10.png" width="180" alt="Zombie Round 10"><br><b>Zombie Round 10</b></td>
+<td align="center" valign="top" width="25%"><img src="pictures/room_perk_machines.png" width="180" alt="Perk Machines"><br><b>Perk Machines</b></td>
+<td align="center" valign="top" width="25%"><img src="pictures/room_teleporter.png" width="180" alt="Teleporter"><br><b>Teleporter</b></td>
+<td align="center" valign="top" width="25%"><img src="pictures/room_neon_arcade.png" width="180" alt="Neon Arcade"><br><b>Neon Arcade</b></td>
 </tr>
 </table>
 
@@ -48,16 +48,16 @@ Pick one under Set theme, Custom.
 
 <table>
 <tr>
-<td align="center"><img src="pictures/red_storm_battery.png" width="200" alt="A game list in Red Storm"><br><b>A game list in Red Storm</b><br>The bright battery shows the play time left</td>
-<td align="center"><img src="pictures/mystery_box_room.png" width="200" alt="The same list in Mystery Box"><br><b>The same list in Mystery Box</b></td>
-<td align="center"><img src="pictures/home_wheel_manager.png" width="200" alt="Home Wheel Manager"><br><b>Home Wheel Manager</b><br>Choose what is on the home wheel</td>
-<td align="center"><img src="pictures/performance_1152.png" width="200" alt="Performance Mode"><br><b>Performance Mode</b><br>Every speed, with its warning</td>
+<td align="center" valign="top" width="25%"><img src="pictures/red_storm_battery.png" width="180" alt="A game list in Red Storm"><br><b>A game list in Red Storm</b><br>The bright battery shows the play time left</td>
+<td align="center" valign="top" width="25%"><img src="pictures/mystery_box_room.png" width="180" alt="The same list in Mystery Box"><br><b>The same list in Mystery Box</b></td>
+<td align="center" valign="top" width="25%"><img src="pictures/home_wheel_manager.png" width="180" alt="Home Wheel Manager"><br><b>Home Wheel Manager</b><br>Choose what is on the home wheel</td>
+<td align="center" valign="top" width="25%"><img src="pictures/performance_1152.png" width="180" alt="Performance Mode"><br><b>Performance Mode</b><br>Every speed, with its warning</td>
 </tr>
 <tr>
-<td align="center"><img src="pictures/button_profiles.png" width="200" alt="Button Profiles"><br><b>Button Profiles</b><br>Your own buttons for each game</td>
-<td align="center"><img src="pictures/screen_recorder.png" width="200" alt="Screen Recorder"><br><b>Screen Recorder</b><br>Film your games</td>
-<td align="center"><img src="pictures/timer.png" width="200" alt="Timer"><br><b>Timer</b><br>Clock, cook timer and stopwatch</td>
-<td align="center"><img src="pictures/start_screen.png" width="200" alt="Calypso OS"><br><b>Calypso OS</b><br>The start screen</td>
+<td align="center" valign="top" width="25%"><img src="pictures/button_profiles.png" width="180" alt="Button Profiles"><br><b>Button Profiles</b><br>Your own buttons for each game</td>
+<td align="center" valign="top" width="25%"><img src="pictures/screen_recorder.png" width="180" alt="Screen Recorder"><br><b>Screen Recorder</b><br>Film your games</td>
+<td align="center" valign="top" width="25%"><img src="pictures/timer.png" width="180" alt="Timer"><br><b>Timer</b><br>Clock, cook timer and stopwatch</td>
+<td align="center" valign="top" width="25%"><img src="pictures/start_screen.png" width="180" alt="Calypso OS"><br><b>Calypso OS</b><br>The start screen</td>
 </tr>
 </table>
 
