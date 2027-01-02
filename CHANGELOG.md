@@ -31,7 +31,7 @@ All of this is in 2.8.
 - **The stats bar shows the time left.** Press **FN + L + R** in a game or the menu. The battery now shows the play time left, such as `2h 45m`, the same time as on the home menu. Before, it was a percent. The idea is from **jqlvln**.
 - **Off stays off.** FunKey-OS's own stats bar could come back right after you switched it off. Now it always goes away.
 - **Update files.** One small file takes a card from 2.4 to 2.5. Games, saves and settings stay.
-- **From DrUm78's FunKey-OS without a new card.** The big update file puts Calypso OS on a card with FunKey-OS 2.3.0. Games and saves stay. [The steps](README.md#update-from-drum78s-funkey-os)
+- **From DrUm78's FunKey-OS without a new card.** One file puts Calypso OS on a card with FunKey-OS 2.3.0, since 2.8 straight to the newest version. Games and saves stay. [The steps](README.md#update-from-drum78s-funkey-os)
 
 ---
 
@@ -328,7 +328,8 @@ Our goal: a package made for DrUm78's FunKey-OS runs here without any change.
 | **The small update file to 2.8** | Passed in the emulator, from 2.5 and 2.7. Not yet on a real console | Passed in the emulator, from 2.4 and 2.7, also with a power cut. Not yet on a real console |
 | **The new battery app** | Runs on two real consoles. Two runs until it switched off: 55 minutes shown and 52 lasted; with a heavy load 35 shown and 25 lasted | Runs on a real console, no whole run yet |
 | **Fast forward** | Passed in the emulator | Passed on a real console |
-| **The big update file from FunKey-OS 2.3.0** | Passed on a real console with DrUm78's original system on the card, and in the emulator, also with power cuts | Passed in the emulator, also with power cuts, not yet on a real console |
+| **The full update from FunKey-OS 2.3.0 to 2.8** | Passed in the emulator with DrUm78's original system on the card. Not yet on a real console | Passed in the emulator, also with a power cut. Not yet on a real console |
+| **The full update of 2.5, made the same way** | Passed on a real console with DrUm78's original system on the card, and in the emulator, also with power cuts | Passed in the emulator, also with power cuts, not yet on a real console |
 | **The stats bar with the time left** | Passed on two real consoles: the same time as the home menu, ten times on and off | Passed on a real console, the same way |
 | **B at the first press** | Passed on real consoles | Passed on a real console |
 

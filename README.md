@@ -195,38 +195,35 @@ The full list, with what was wrong and what you notice, is in [CHANGELOG.md](CHA
 
 ## Download and install
 
-Get the file for **your** console. Everything is on the [2.8 page](https://github.com/Calypso-Now/Calypso-OS/releases/tag/calypso-os-2.8):
+**Which file do you need?** Everything is on the [2.8 page](https://github.com/Calypso-Now/Calypso-OS/releases/tag/calypso-os-2.8):
 
-| File | For | Size |
-|---|---|---|
-| [Calypso-OS-2.8-FunKey-S.zip](https://github.com/Calypso-Now/Calypso-OS/releases/download/calypso-os-2.8/Calypso-OS-2.8-FunKey-S.zip) | only the FunKey S | 768 MB |
-| [Calypso-OS-2.8-RG-Nano.zip](https://github.com/Calypso-Now/Calypso-OS/releases/download/calypso-os-2.8/Calypso-OS-2.8-RG-Nano.zip) | only the RG Nano | 747 MB |
-| [FunKey-Calypso-OS-2.8-update-FunKey-S.fwu](https://github.com/Calypso-Now/Calypso-OS/releases/download/calypso-os-2.8/FunKey-Calypso-OS-2.8-update-FunKey-S.fwu) | a FunKey S that has Calypso OS 2.4 to 2.7 | 6 MB |
-| [FunKey-Calypso-OS-2.8-update-RG-Nano.fwu](https://github.com/Calypso-Now/Calypso-OS/releases/download/calypso-os-2.8/FunKey-Calypso-OS-2.8-update-RG-Nano.fwu) | an RG Nano that has Calypso OS 2.4 to 2.7 | 6 MB |
-| [FunKey-Calypso-OS-2.5-full-FunKey-S.fwu](https://github.com/Calypso-Now/Calypso-OS/releases/download/calypso-os-2.5/FunKey-Calypso-OS-2.5-full-FunKey-S.fwu) | a FunKey S that has DrUm78's FunKey-OS 2.3.0 | 747 MB |
-| [FunKey-Calypso-OS-2.5-full-RG-Nano.fwu](https://github.com/Calypso-Now/Calypso-OS/releases/download/calypso-os-2.5/FunKey-Calypso-OS-2.5-full-RG-Nano.fwu) | an RG Nano that has DrUm78's FunKey-OS 2.3.0 | 726 MB |
-| [Windows-Clip-Maker-1.1.zip](https://github.com/Calypso-Now/Calypso-OS/releases/download/calypso-os-2.8/Windows-Clip-Maker-1.1.zip) | makes clips for the game lists, on a Windows PC | 27 KB |
-| [Calypso-OS-2.8-source.zip](https://github.com/Calypso-Now/Calypso-OS/releases/download/calypso-os-2.8/Calypso-OS-2.8-source.zip) | the source code of the open parts, and files to relink three of our apps | 76 MB |
+| What you have now | What you need | FunKey S | RG Nano |
+|---|---|---|---|
+| A new or spare card | **Full image.** Write it to the card with your PC. It erases the card | [Download](https://github.com/Calypso-Now/Calypso-OS/releases/download/calypso-os-2.8/Calypso-OS-2.8-FunKey-S.zip) (768 MB) | [Download](https://github.com/Calypso-Now/Calypso-OS/releases/download/calypso-os-2.8/Calypso-OS-2.8-RG-Nano.zip) (747 MB) |
+| A card with **DrUm78's FunKey-OS 2.3.0** | **Full update.** One file, copied onto the card. Games and saves stay | [Download](https://github.com/Calypso-Now/Calypso-OS/releases/download/calypso-os-2.8/FunKey-Calypso-OS-2.8-full-update-from-DrUm78-FunKey-S.fwu) (748 MB) | [Download](https://github.com/Calypso-Now/Calypso-OS/releases/download/calypso-os-2.8/FunKey-Calypso-OS-2.8-full-update-from-DrUm78-RG-Nano.fwu) (727 MB) |
+| A card with **Calypso OS 2.4 to 2.7** | **Small update.** One file, copied onto the card. Games and saves stay | [Download](https://github.com/Calypso-Now/Calypso-OS/releases/download/calypso-os-2.8/FunKey-Calypso-OS-2.8-update-FunKey-S.fwu) (6 MB) | [Download](https://github.com/Calypso-Now/Calypso-OS/releases/download/calypso-os-2.8/FunKey-Calypso-OS-2.8-update-RG-Nano.fwu) (6 MB) |
+
+You only need **one** of them, and each one gives you the same 2.8. The steps: [full image](#download-and-install) · [full update](#update-from-drum78s-funkey-os) · [small update](#update-from-24-to-27)
+
+Also there: [Windows-Clip-Maker-1.1.zip](https://github.com/Calypso-Now/Calypso-OS/releases/download/calypso-os-2.8/Windows-Clip-Maker-1.1.zip) (27 KB) makes clips for the game lists, on a Windows PC. [Calypso-OS-2.8-source.zip](https://github.com/Calypso-Now/Calypso-OS/releases/download/calypso-os-2.8/Calypso-OS-2.8-source.zip) (76 MB) is the source code of the open parts, with files to relink three of our apps. You don't need it to play.
 
 *The About screen says "beta 2.8". It's the same version.*
-
-**Have DrUm78's FunKey-OS 2.3.0?** You don't need a new card: [five steps](#update-from-drum78s-funkey-os).
-
-**Have Calypso OS 2.4, 2.5, 2.6 or 2.7 already?** You only need the small update file: [three steps](#update-from-24-to-27). For a new card, follow the steps here.
 
 To check your download, compare its SHA-256 (in Windows: `certutil -hashfile "the file" SHA256`):
 
 ```
-FunKey S          bd5407cb1e2fbf5d8b58303f16a3eaba0299257471a9c93e65c964ad2931acca
-RG Nano           9672dba8be45fe51681bb79956804f3c19b786da590da456944bb086e29abe26
-Update, FunKey S  84ce1c0898c77a4fc978a3d85221bdcbc6d18209c267e24174de005a8666d5da
-Update, RG Nano   2893a8c8aec8fef42ec3d65673eda8ef139911aefbc9daa72b62d6b27afacea8
-source            6cb019484c777a8ab7f1bf989701015f2f98aa85c40e9ea7370037db8a8ea3d3
-source changes    0f92cfa5ed678af0622a726c0364f2af0cb826b4de3f9d8594aba0d1cad3dd6f
-Big, FunKey S     6ee5202733d1ec119bf8a79ec52c86d709ac36f716ca2be8a77e2898d586f266
-Big, RG Nano      571d2aaa0366be4d2058781d300b3e885f37d8ca23fa6731c85d7c4bea36e742
-Clip Maker        0b77f590d6bf1503b5c16b322a2487a645a7eb9d1a2c462856fbf517c9dc408e
+Image, FunKey S        bd5407cb1e2fbf5d8b58303f16a3eaba0299257471a9c93e65c964ad2931acca
+Image, RG Nano         9672dba8be45fe51681bb79956804f3c19b786da590da456944bb086e29abe26
+Full update, FunKey S  e74b34c02646203b569b6abefcb57b38f52f4a701904a95e951153cd3bd55e62
+Full update, RG Nano   016f027e2073dfb65b6cacf4a57178977f6e60a5f9f227675fe8eb74424e468b
+Small update, FunKey S 84ce1c0898c77a4fc978a3d85221bdcbc6d18209c267e24174de005a8666d5da
+Small update, RG Nano  2893a8c8aec8fef42ec3d65673eda8ef139911aefbc9daa72b62d6b27afacea8
+source                 6cb019484c777a8ab7f1bf989701015f2f98aa85c40e9ea7370037db8a8ea3d3
+source changes         0f92cfa5ed678af0622a726c0364f2af0cb826b4de3f9d8594aba0d1cad3dd6f
+Clip Maker             0b77f590d6bf1503b5c16b322a2487a645a7eb9d1a2c462856fbf517c9dc408e
 ```
+
+**The full image on a new card:**
 
 1. Use a **spare** card of 8 GB or more. Writing erases it. Keep your present card as it is, so you can always go back.
 2. Unpack the `.zip`. Open Rufus, balenaEtcher or Win32 Disk Imager, pick the `.img` file from it and the SD card, check the drive letter, and write it.
@@ -243,20 +240,19 @@ Clip Maker        0b77f590d6bf1503b5c16b322a2487a645a7eb9d1a2c462856fbf517c9dc40
 
 ## Update from DrUm78's FunKey-OS
 
-You don't need a new card. The big update file puts Calypso OS 2.5 on the card you have, the small one makes it 2.8. Your games and saves stay.
+You don't need a new card. One file, the full update, brings the card you have straight to 2.8. Your games and saves stay.
 
 1. Copy your saves to a PC first, to be safe.
-2. Download the big update file for **your** console, the one with `full` in its name. Don't change its name.
+2. Download the full update for **your** console: [FunKey-Calypso-OS-2.8-full-update-from-DrUm78-FunKey-S.fwu](https://github.com/Calypso-Now/Calypso-OS/releases/download/calypso-os-2.8/FunKey-Calypso-OS-2.8-full-update-from-DrUm78-FunKey-S.fwu) or [FunKey-Calypso-OS-2.8-full-update-from-DrUm78-RG-Nano.fwu](https://github.com/Calypso-Now/Calypso-OS/releases/download/calypso-os-2.8/FunKey-Calypso-OS-2.8-full-update-from-DrUm78-RG-Nano.fwu). Don't change its name.
 3. Copy it onto the console's card, next to the folder **Applications**, not inside a folder. 2 GB of free space is plenty.
-4. Charge the console, put the card in and switch it on. It updates by itself and starts again. Don't switch it off meanwhile.
-5. Do the same with the small 2.8 update file for your console.
+4. Charge the console, put the card in and switch it on. It updates by itself and starts again. That takes about 10 minutes. Don't switch it off meanwhile.
 
 It works with **DrUm78's FunKey-OS 2.3.0**. Anything older needs a [new card](#download-and-install).
 
 <details>
 <summary>If something is odd</summary>
 
-- **To check:** open **About Calypso OS**. The first line says "beta 2.5" after the big file, and "beta 2.8" after the small one.
+- **To check:** open **About Calypso OS**. The first line says "beta 2.8".
 - **It says NOTHING WAS CHANGED:** the reason stands below it. The file is for the other console, the card is too full, or it isn't DrUm78's version. Another system also calls itself FunKey-OS 2.3.0, and the update doesn't touch that one.
 - **The power went off:** switch it on again. It carries on by itself.
 - **The name ends in "(1).fwu":** your browser did that. Take the " (1)" out again.
@@ -272,11 +268,11 @@ If a program of yours has the same name as one of ours, yours moves to the folde
 
 Your games, saves and settings stay.
 
-1. Download the update file for **your** console. Don't change its name.
+1. Download the small update for **your** console: [FunKey-Calypso-OS-2.8-update-FunKey-S.fwu](https://github.com/Calypso-Now/Calypso-OS/releases/download/calypso-os-2.8/FunKey-Calypso-OS-2.8-update-FunKey-S.fwu) or [FunKey-Calypso-OS-2.8-update-RG-Nano.fwu](https://github.com/Calypso-Now/Calypso-OS/releases/download/calypso-os-2.8/FunKey-Calypso-OS-2.8-update-RG-Nano.fwu). Don't change its name.
 2. Copy it onto the console's card, next to the folder **Applications**, not inside a folder.
 3. Put the card in the console and switch it on. It updates by itself and starts again. Don't switch it off meanwhile.
 
-It works with 2.4, 2.5, 2.6 and 2.7. For a card with DrUm78's FunKey-OS, take [the big update file](#update-from-drum78s-funkey-os). An older Calypso OS needs a [new card](#download-and-install).
+It works with 2.4, 2.5, 2.6 and 2.7. For a card with DrUm78's FunKey-OS, take [the full update](#update-from-drum78s-funkey-os). An older Calypso OS needs a [new card](#download-and-install).
 
 <details>
 <summary>If something is odd</summary>
@@ -408,7 +404,7 @@ This is exactly how far each part has been tested:
 | **Kernel 6** | the full test, on a real console | a shorter one, about 60% of it, on a real console |
 | **The full 2.8 image** | the 2.5 image with the 2.8 files in it, every file compared, started in the emulator, not yet from a real card | the same, not started yet |
 | **The small update file** | in the emulator, not yet on a real console | in the emulator, with a power cut, not yet on a real console |
-| **The big update file from FunKey-OS** | on a real console, and in the emulator with power cuts | in the emulator, not yet on a real console |
+| **The full update from DrUm78's FunKey-OS** | in the emulator, not yet on a real console. The one of 2.5, made the same way, passed on a real console | in the emulator, with a power cut, not yet on a real console |
 | **The new battery app** | on two real consoles; two runs until it switched off: 55 minutes shown and 52 lasted, 35 shown and 25 lasted | on a real console, no whole run yet |
 | **Fast forward** | in the emulator | on a real console |
 | **The stats bar with the time left** | on two real consoles | on a real console |
